@@ -4,8 +4,8 @@
 {% block contenu %}
 <h1>Vrai ou faux</h1>
 <p>Les dernières vérifications de faits publiées par les rédactions spécialisées : rumeurs, chiffres contestés, images détournées. Chaque titre renvoie vers l'article de vérification, sur le site de son éditeur. Sources suivies : {% for s in sources %}{{ s.nom }}{{ ", " if not loop.last else "." }}{% endfor %}</p>
-<ul class="articles">
-{% for v in verifications %}<li><span class="media">{{ v.source }}</span> <a href="{{ v.lien }}" rel="noopener" target="_blank">{{ v.titre }}</a> <span class="petit">· {{ v.date | date_fr }}</span></li>
+<ul class="articles articles-sujet">
+{% for v in verifications %}<li><span class="media">{{ v.source }}</span> <a class="titre-article" href="{{ v.lien }}" rel="noopener" target="_blank">{{ v.titre }}</a> <time>{{ v.date | date_fr }}</time></li>
 {% else %}<li class="vide">Aucune vérification récente n'a pu être lue pour le moment.</li>{% endfor %}
 </ul>
 {% endblock %}
