@@ -53,7 +53,7 @@ Tester sans internet : `python -m tests.test_hors_ligne` et `python -m tests.tes
 
 ## Règles respectées
 
-- Droit voisin des éditeurs de presse : seuls le titre et le lien sont affichés, jamais le texte des articles.
+- Droit voisin des éditeurs de presse : seul le titre est affiché (très court extrait), avec le média et la date, jamais le texte des articles. Le site ne publie aucun lien vers d'autres sites : la génération les transforme en citations (seul « Signaler une erreur » est gardé).
 - Aucun cookie, aucun traceur, aucune police chargée depuis un site tiers : pas de bandeau de consentement nécessaire.
 - Résumés signalés comme générés par IA, avec renvoi systématique aux articles d'origine.
 - Présomption d'innocence rappelée sur toutes les pages qui parlent d'une affaire judiciaire.

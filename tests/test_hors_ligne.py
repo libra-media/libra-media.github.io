@@ -184,9 +184,8 @@ def main():
     assert (public / "donnees" / "communes.json").exists() and (public / "donnees" / "region" / "76.json").exists()
     cand = (public / "candidat" / "jean-test.html").read_text()
     assert "Enquête ou information judiciaire" in cand and "Conteste." in cand and "Retraites" in cand
-    assert "Proposition une." in cand and "https://x.test/prog" in cand
-    for lien in ("https://x.test/a", "https://x.test/prog", "https://x.test/campagne"):
-        assert f'href="{lien}"' in cand, f"lien légitime manquant : {lien}"
+    assert "Proposition une." in cand and "Programme complet publié par la campagne, sur x.test" in cand
+    assert 'href="https://x.test' not in cand, "aucun lien ne doit sortir du site"
     piege = (public / "candidat" / "paul-piege.html").read_text()
     assert "Candidature piégée." in piege, "le détail du statut doit rester affiché"
     assert "javascript:" not in piege.lower() and "data:text/html" not in piege, "lien piégé publié"
@@ -215,13 +214,19 @@ def main():
     assert "Premier tour de test" in pres and "Ce qui s'est déjà passé (1 étape)" in pres and "Décision sans date" not in pres
     assert pres.index("Premier tour de test") < pres.index("Étape ancienne de test")
     assert "Occitanie" in (public / "newsletter" / "occitanie.html").read_text()
+    # Le lecteur reste sur Libra : aucun lien vers un autre site, sauf « Signaler une erreur »
+    import re as _re
+    from libra.config import SIGNALER
+    for page in public.rglob("*.html"):
+        for url in _re.findall(r'href="(https?://[^"]+)"', page.read_text()):
+            assert url.startswith((SIGNALER, "https://libra-media.github.io/")), f"lien externe dans {page.name} : {url}"
     sond = (public / "sondages.html").read_text()
     assert "Premier tour : le sondage de référence" in sond and "32,5 %" in sond and "± 2,3" in sond
     assert "notice n° 10324" in sond and "Second tour : les duels testés" in sond and "Jean-Luc Mélenchon" in sond
     assert "javascript:" not in sond.lower(), "lien piégé publié dans les sondages"
     comp = (public / "comparateur.html").read_text()
     assert "Retour à 62 ans" in comp and "Aucune position publiée" in comp and "sans-position" in comp
-    assert 'href="https://x.test/retraites"' in comp and "javascript:" not in comp.lower(), "lien piégé publié dans le comparateur"
+    assert ">x.test</span>" in comp and 'href="https://x.test' not in comp and "javascript:" not in comp.lower(), "source citée sans lien, aucun lien piégé"
     assert 'href="candidat/jean-test.html"' in comp and "1 candidat sur 2 a une position" in comp
     assert "Ses positions, thème par thème" in cand and "comparateur.html#t-retraites" in cand and "Quotas annuels" in cand
     assert "bientôt" in (public / "newsletter.html").read_text()

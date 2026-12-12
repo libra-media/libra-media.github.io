@@ -8,6 +8,7 @@ import shutil
 import unicodedata
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
@@ -123,8 +124,9 @@ def _carte(s):
 
 
 def _article_compact(a):
+    # Le lien vers l'article n'est plus publié (le lecteur reste sur Libra) : case vide, format inchangé
     loc = a.get("loc") or {}
-    return [a["titre"], a["lien"], a["media"], a["date"][:16], loc.get("commune", ""), loc.get("departement", ""),
+    return [a["titre"], "", a["media"], a["date"][:16], loc.get("commune", ""), loc.get("departement", ""),
             loc.get("lat"), loc.get("lon")]
 
 
@@ -376,9 +378,33 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
         html = env.get_template(fichier).render(**commun, **ctx)
         (DOSSIER_SITE / fichier).write_text(html, encoding="utf-8")
 
+    _sans_liens_externes(DOSSIER_SITE, env.globals["SITE_URL"])
     _plan_du_site(env.globals["SITE_URL"])
     print(f"[site] {len(a_rendre)} pages sujets, {len(REGIONS)} régions, {len(par_dep)} départements, "
           f"{len(candidats)} candidats")
+
+
+LIEN_EXTERNE = re.compile(r'<a\b([^>]*?)\bhref="(https?://[^"]+)"([^>]*)>(.*?)</a>', re.S | re.I)
+
+
+def _sans_liens_externes(dossier, site_url):
+    """Le lecteur reste sur Libra : tout lien vers un autre site devient une citation en texte
+    (titre, média, source restent écrits, avec la même mise en forme). Seul le lien
+    « Signaler une erreur » est gardé : c'est le moyen de contact et de correction du site."""
+    gardes = tuple(x for x in (SIGNALER, site_url) if x)
+
+    def remplacer(m):
+        avant, url, apres, texte = m.groups()
+        if url.startswith(gardes):
+            return m.group(0)
+        classe = re.search(r'\bclass="([^"]*)"', avant + apres)
+        return f'<span class="cite{(" " + classe.group(1)) if classe else ""}">{texte}</span>'
+
+    for page in Path(dossier).rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        nouveau = LIEN_EXTERNE.sub(remplacer, html)
+        if nouveau != html:
+            page.write_text(nouveau, encoding="utf-8")
 
 
 def _plan_du_site(site_url):

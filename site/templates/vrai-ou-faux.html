@@ -3,7 +3,7 @@
 {% block description %}Les dernières vérifications de faits des rédactions françaises, réunies au même endroit.{% endblock %}
 {% block contenu %}
 <h1>Vrai ou faux</h1>
-<p>Les dernières vérifications de faits publiées par les rédactions spécialisées : rumeurs, chiffres contestés, images détournées. Chaque titre renvoie vers l'article de vérification, sur le site de son éditeur. Sources suivies : {% for s in sources %}{{ s.nom }}{{ ", " if not loop.last else "." }}{% endfor %}</p>
+<p>Les dernières vérifications de faits publiées par les rédactions spécialisées : rumeurs, chiffres contestés, images détournées. Chaque vérification est citée avec la rédaction qui l'a publiée et sa date. Sources suivies : {% for s in sources %}{{ s.nom }}{{ ", " if not loop.last else "." }}{% endfor %}</p>
 <ul class="articles articles-sujet">
 {% for v in verifications %}<li><span class="media">{{ v.source }}</span> <a class="titre-article" href="{{ v.lien }}" rel="noopener" target="_blank">{{ v.titre }}</a> <time>{{ v.date | date_fr }}</time></li>
 {% else %}<li class="vide">Aucune vérification récente n'a pu être lue pour le moment.</li>{% endfor %}

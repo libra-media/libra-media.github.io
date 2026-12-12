@@ -16,7 +16,7 @@
     <h2>Ce que disent les sources</h2>
     <p>{{ s.synthese.resume }}</p>
     {% if s.divergent %}<div class="divergences"><h3>Différences de traitement</h3><p>{{ s.synthese.divergences }}</p></div>{% elif s.synthese.divergences %}<p class="meta">Différences de traitement : aucune notable entre les médias.</p>{% endif %}
-    <p class="avertissement">Résumé rédigé automatiquement par une intelligence artificielle à partir des titres ci-dessous. Il peut contenir des erreurs : les articles d'origine font foi. <a href="{{ SIGNALER }}?title={{ ('Erreur : ' ~ (s.synthese.titre if s.synthese and s.synthese.titre else s.titre)) | urlencode }}&amp;body={{ ('Page : ' ~ SITE_URL ~ 'sujet/' ~ s.id ~ '.html\n\nCe qui est faux, avec une source :\n') | urlencode }}" rel="noopener" target="_blank">Signaler une erreur</a></p>
+    <p class="avertissement">Résumé rédigé automatiquement par une intelligence artificielle à partir des titres ci-dessous. Il peut contenir des erreurs : les articles d'origine, cités ci-dessous avec leur média et leur date, font foi. <a href="{{ SIGNALER }}?title={{ ('Erreur : ' ~ (s.synthese.titre if s.synthese and s.synthese.titre else s.titre)) | urlencode }}&amp;body={{ ('Page : ' ~ SITE_URL ~ 'sujet/' ~ s.id ~ '.html\n\nCe qui est faux, avec une source :\n') | urlencode }}" rel="noopener" target="_blank">Signaler une erreur</a></p>
   </section>
   {% if suivants %}{% set n = suivants[0] %}<p class="sujet-suivant">Sujet suivant : <a href="{{ base }}sujet/{{ n.id }}.html">{{ n.synthese.titre if n.synthese and n.synthese.titre else n.titre }}</a></p>{% endif %}
   {% else %}

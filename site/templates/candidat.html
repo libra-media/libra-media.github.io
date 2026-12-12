@@ -14,7 +14,7 @@
 <ul class="propositions">{% for p in c.propositions %}<li>{{ p }}</li>{% endfor %}</ul>
 <p class="meta">Principales propositions, résumées par le jeu de données 2027etmoi à partir des déclarations du candidat. Elles ne remplacent pas le programme complet.</p>
 {% endif %}
-<p>{% if c.programme %}<a class="bouton" href="{{ c.programme }}" rel="noopener" target="_blank">Lire le programme complet</a>{% else %}Programme complet pas encore publié.{% endif %}{% if c.site %} <a href="{{ c.site }}" rel="noopener" target="_blank">Site de campagne</a>{% endif %}</p>
+<p>{% if c.programme %}Programme complet publié par la campagne, sur {{ c.programme | domaine }}.{% else %}Programme complet pas encore publié.{% endif %}{% if c.site %} Site de campagne : {{ c.site | domaine }}.{% endif %}</p>
 
 {% if c.positions %}
 <h2>Ses positions, thème par thème</h2>

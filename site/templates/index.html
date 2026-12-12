@@ -10,10 +10,10 @@
   </section>
 
   {% if verifications %}{% set v = verifications[0] %}
-  <a class="vrai-faux-moment" href="{{ v.lien }}" rel="noopener" target="_blank">
+  <a class="vrai-faux-moment" href="vrai-ou-faux.html">
     <span class="vfm-etiquette">Vrai ou faux du moment</span>
     <strong class="vfm-titre">{{ v.titre }}</strong>
-    <span class="vfm-source">Vérifié par {{ v.source }} · {{ v.date | date_fr }} · lire la vérification</span>
+    <span class="vfm-source">Vérifié par {{ v.source }} · {{ v.date | date_fr }} · toutes les vérifications</span>
   </a>
   {% endif %}
 

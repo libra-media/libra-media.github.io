@@ -578,3 +578,6 @@ h1 { font-weight: 800; letter-spacing: -0.03em; }
 .bandeau a:hover, .menu-rubriques summary:hover { background: #fbf1c4; }
 .partager:hover, .suivre:hover { background: #fbf1c4; }
 @media (prefers-reduced-motion: reduce) { .carte h3 a, .une h3 a, .carte, .onglets-bas svg { transition: none; } }
+/* Citations sans lien (titres d'articles, sources) : pas d'effet de lien trompeur */
+.cite, .cite:hover { text-decoration: none; cursor: text; }
+.articles-sujet .cite.titre-article:hover { text-decoration: none; }
