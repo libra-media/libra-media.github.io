@@ -24,10 +24,24 @@ le site de chaque fournisseur avant de les renseigner.
 Dépendance : pip install requests
 """
 
-import os
+import os as _os
 import re
 import time
 import requests
+
+
+class _Env:
+    """Lecture des variables d'environnement sans les espaces ni retours à la ligne copiés par erreur
+    avec une clé (cause fréquente de « clé incorrecte »)."""
+    environ = _os.environ
+
+    @staticmethod
+    def getenv(nom, defaut=None):
+        v = _os.getenv(nom, defaut)
+        return v.strip() if isinstance(v, str) else v
+
+
+os = _Env()
 
 FOURNISSEURS = [
     # Ordre d'essai. Chaque fournisseur sans clé configurée est simplement sauté.
