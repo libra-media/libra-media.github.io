@@ -79,10 +79,10 @@ jobs:
           COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
           COHERE_MODEL: ${{ vars.COHERE_MODEL }}
           EVENEMENT: ${{ github.event_name }}
-        # Après un changement du code, on régénère le site sans nouveau résumé (pas de quota d'IA consommé) :
-        # les résumés déjà faits sont repris, les suivants viendront à la mise à jour planifiée.
+        # Après un changement du code, peu de nouveaux résumés (quota d'IA ménagé) mais pas zéro : une mise en ligne
+        # remplace la mise à jour planifiée en attente, les résumés ne doivent pas prendre de retard pour autant.
         run: |
-          if [ "$EVENEMENT" = "push" ]; then N=0; else N=30; fi
+          if [ "$EVENEMENT" = "push" ]; then N=8; else N=30; fi
           python -m libra.pipeline --max-resumes "$N"
 
       - name: Sauvegarde des données pour la prochaine mise à jour
