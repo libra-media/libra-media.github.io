@@ -238,6 +238,13 @@
         a.classList.add("actif");
       }
     });
+    // Pages filles : la section parente reste signalée dans les menus (une région -> « Ma région »...)
+    var dossier = location.pathname.split("/").slice(-2, -1)[0];
+    var parente = { region: "regional.html", candidat: "presidentielle-2027.html" }[dossier] ||
+      { "sondages.html": "presidentielle-2027.html", "comparateur.html": "presidentielle-2027.html" }[ici];
+    if (parente) document.querySelectorAll(".niveaux a, .onglets-bas a").forEach(function (a) {
+      if ((a.getAttribute("href") || "").split("/").pop() === parente) { a.setAttribute("aria-current", "true"); a.classList.add("actif"); }
+    });
     // Fondu à droite seulement si la barre déborde vraiment (sinon le dernier lien serait estompé pour rien)
     function deborde() {
       document.querySelectorAll(".liens, .bandeau").forEach(function (b) {

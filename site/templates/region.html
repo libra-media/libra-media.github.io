@@ -1,8 +1,12 @@
 {% extends "base.html" %}
 {% block titre %}{{ region_nom }}{% endblock %}
 {% block contenu %}
+<div class="niveau-entete">
+<p class="fil"><a href="{{ base }}regional.html">Toutes les régions</a></p>
 <h1>{{ region_nom }}</h1>
 <p class="meta">{{ total }} articles localisés dans la région sur les 7 derniers jours.</p>
+</div>
+<div class="niveau-corps">
 {% if sujets %}
 <h2>Sujets les plus couverts</h2>
 {% for s in sujets[:12] %}{% include "_sujet_carte.html" %}{% endfor %}
@@ -12,15 +16,16 @@
 {% for dep, arts in departements.items() %}
 <details class="departement" {% if loop.index <= 2 %}open{% endif %}>
   <summary>{{ dep }} <span>{{ arts|length }}</span></summary>
-  <ul class="articles">
+  <ul class="articles articles-sujet">
   {% for a in arts[:200] %}
-    <li data-texte="{{ (a.titre ~ ' ' ~ (a.loc.commune if a.loc else '') ~ ' ' ~ a.media) | lower }}"><span class="media">{{ a.media }}</span> <a href="{{ a.lien }}" rel="noopener" target="_blank">{{ a.titre }}</a> <time>{{ a.date | date_fr }}</time>{% if a.loc and a.loc.commune %} <span class="lieu">{{ a.loc.commune }}</span>{% endif %}</li>
+    <li data-texte="{{ (a.titre ~ ' ' ~ (a.loc.commune if a.loc else '') ~ ' ' ~ a.media) | lower }}"><span class="media">{{ a.media }}</span> <a class="titre-article" href="{{ a.lien }}" rel="noopener" target="_blank">{{ a.titre }}</a> <time>{{ a.date | date_fr }}</time>{% if a.loc and a.loc.commune %} <span class="lieu">{{ a.loc.commune }}</span>{% endif %}</li>
   {% endfor %}
   </ul>
 </details>
 {% else %}
 <p>Pas encore d'articles localisés pour cette région.</p>
 {% endfor %}
+</div>
 <script>
 document.getElementById('filtre').addEventListener('input', function () {
   var q = this.value.trim().toLowerCase();

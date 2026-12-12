@@ -441,3 +441,12 @@ main:focus { outline: none; }
   .legende-couv { margin-top: 8px !important; gap: 4px 14px; }
   .une-image img { aspect-ratio: 16 / 7; object-fit: cover; height: auto; }
 }
+
+/* Listes de régions : lignes plus hautes, faciles à toucher */
+@media (max-width: 700px) {
+  .liste-regions li { padding: 0; font-size: 1rem; border-bottom: 1px solid var(--line); }
+  .liste-regions li a { display: block; flex: 1; padding: 11px 0; }
+  .liste-regions li span { align-self: center; }
+}
+.articles-sujet li[hidden] { display: none; }
+[hidden] { display: none !important; }
