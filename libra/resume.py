@@ -8,6 +8,8 @@ import json
 import re
 import time
 import unicodedata
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from . import relais_ia
 
@@ -51,7 +53,10 @@ def _prompt(sujet):
     for a in articles_pour_ia(sujet):
         etiquette = a["media"] + (f" · {a['type_media']}" if a.get("type_media") else "") + (f" · groupe {a['groupe']}" if a.get("groupe") else "")
         lignes.append(f"- [{etiquette}] {a['titre']} : {a.get('extrait', '')[:LONGUEUR_EXTRAIT]}")
+    aujourd_hui = datetime.now(ZoneInfo("Europe/Paris"))
     return (
+        f"Nous sommes le {aujourd_hui.day} {MOIS[aujourd_hui.month - 1]} {aujourd_hui.year}. "
+        "N'écris une année que si elle figure dans les sources ; ne la devine jamais.\n"
         "Voici les titres et extraits publiés par différents médias sur un même sujet.\n"
         + "\n".join(lignes)
         + "\n\nRédige :\n"
@@ -86,6 +91,25 @@ def _prompt(sujet):
 
 
 LISTES = ("faits", "inconnues")  # champs rendus en liste à puces
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+DATE_AVEC_ANNEE = re.compile(r"(\b\d{1,2}(?:er)?\s+(?:" + "|".join(MOIS) + r"))\s+((?:19|20)\d{2})\b", re.I)
+
+
+def corriger_annees(synthese, sujet):
+    """Garde-fou : une année écrite après une date (« 12 décembre 2025 ») et absente de toutes les sources,
+    alors que ce n'est pas l'année en cours, a été devinée par l'IA : on la retire (« 12 décembre »)."""
+    sources = " ".join(a.get("titre", "") + " " + a.get("extrait", "") for a in sujet.get("articles", []))
+    annee = str(datetime.now(ZoneInfo("Europe/Paris")).year)
+
+    def remplacer(m):
+        return m.group(0) if m.group(2) == annee or m.group(2) in sources else m.group(1)
+
+    for cle in ("titre", "resume", "essentiel", "divergences"):
+        if synthese.get(cle):
+            synthese[cle] = DATE_AVEC_ANNEE.sub(remplacer, synthese[cle])
+    for cle in LISTES:
+        synthese[cle] = [DATE_AVEC_ANNEE.sub(remplacer, x) for x in synthese.get(cle) or []]
+    return synthese
 
 
 def _analyser(texte):
@@ -197,14 +221,17 @@ def resumer(sujets, maximum=60):
     appels = 0
     for sujet in sujets:
         if sujet["id"] in cache:
-            sujet["synthese"] = cache[sujet["id"]]
+            sujet["synthese"] = cache[sujet["id"]] = corriger_annees(cache[sujet["id"]], sujet)  # aussi les anciens résumés
     # Ordre des nouveaux résumés : la une d'abord, puis les sujets surtout couverts par
     # des médias étrangers (leurs titres sont souvent en anglais : le résumé leur donne
     # un titre en français), puis le reste dans l'ordre habituel.
     ordre = sorted(range(len(sujets)), key=lambda i: (0 if i < UNE else 1 if _surtout_etranger(sujets[i]) else 2, i))
     # Puis, s'il reste des appels, les sujets de la une résumés à l'ancien format passent à l'article Libra complet
-    a_faire = [sujets[i] for i in ordre if "synthese" not in sujets[i]]
-    a_faire += [sujets[i] for i in range(min(UNE, len(sujets))) if "synthese" in sujets[i] and not _complet(sujets[i]["synthese"])]
+    # Priorité : la une d'abord (nouveaux sujets puis anciens résumés à refaire), puis le reste
+    une = [sujets[i] for i in range(min(UNE, len(sujets)))]
+    a_faire = [s for s in une if "synthese" not in s]
+    a_faire += [s for s in une if "synthese" in s and not _complet(s["synthese"])]
+    a_faire += [sujets[i] for i in ordre if i >= UNE and "synthese" not in sujets[i]]
     debut, arret = time.time(), False
     for sujet in a_faire:
         if arret:
@@ -233,7 +260,7 @@ def resumer(sujets, maximum=60):
         if texte is None:
             break
         appels += 1
-        synthese = verifier_faits(_analyser(texte), sujet)
+        synthese = corriger_annees(verifier_faits(_analyser(texte), sujet), sujet)
         synthese["format"] = FORMAT
         if synthese["resume"]:
             sujet["synthese"] = cache[sujet["id"]] = synthese

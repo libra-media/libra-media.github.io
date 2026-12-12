@@ -58,6 +58,15 @@ INCONNUES : aucune
     d = _analyser("RÉSUMÉ: x\nDIVERGENCES:\n- Le Figaro parle de 8 morts.\n- Sud Ouest cite 700 blessés.")
     assert d["divergences"] == "Le Figaro parle de 8 morts. Sud Ouest cite 700 blessés.", d["divergences"]
 
+    # Année devinée par l'IA (absente des sources, pas l'année en cours) : retirée
+    from libra.resume import corriger_annees
+    from datetime import datetime
+    an = datetime.now().year
+    s = corriger_annees({"resume": f"Il a démissionné le 12 décembre {an - 1}. Le procès de mars 2019 est cité.", "faits": [f"Vote le 3 mars {an}"]},
+                        {"articles": [A("X", "Procès de 2019 : rappel")]})
+    assert s["resume"] == "Il a démissionné le 12 décembre. Le procès de mars 2019 est cité.", s["resume"]
+    assert s["faits"] == [f"Vote le 3 mars {an}"]
+
     # Format : un sujet déjà demandé au nouveau format n'est pas redemandé, même si l'IA a omis une partie
     from libra.resume import FORMAT
     assert not _complet({"resume": "x"}) and not _complet({"resume": "x", "format": FORMAT - 1}) and _complet({"resume": "x", "format": FORMAT})
