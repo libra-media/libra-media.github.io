@@ -546,3 +546,35 @@ main > [class]:is(p, ul, table) { margin-left: var(--marge); margin-right: var(-
 .onglet-plus .feuille .installer { grid-column: 1 / -1; margin: 8px 4px 4px; min-height: 44px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .suivre[aria-pressed="true"]::before { content: "✓ "; }
 .progres-essentiel[hidden] { display: none; }
+
+/* ============ Coup de jeune (12/12/2026) : même identité noir et blanc, plus de vie ============
+   Le jaune du logo et des badges devient la couleur signature ; titres plus francs ;
+   étiquettes de rubrique en pastilles colorées ; retour visuel au toucher. */
+:root { --jaune: #f5d33f; }
+h1 { font-weight: 800; letter-spacing: -0.03em; }
+.surligne { background: linear-gradient(transparent 58%, var(--jaune) 58%, var(--jaune) 92%, transparent 92%); padding: 0 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* Titres de section : pastille jaune devant, filet noir conservé */
+.titre-section::before, .sujet > h2::before, .sujet section > h2::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 3px; background: var(--jaune); vertical-align: 1px; }
+.titre-ligne[class*="r-"] .titre-section::before { background: var(--r); }
+
+/* Étiquettes de rubrique en pastilles teintées de leur couleur */
+.carte .etiquette .nom-r, .une .etiquette .nom-r { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #f1f1f1; background: color-mix(in srgb, var(--r, #888) 7%, #fff); }
+
+/* Titres de cartes : effet surligneur au survol, retour visuel au toucher */
+.carte h3 a, .une h3 a { transition: background-size .2s; background: linear-gradient(transparent 62%, var(--jaune) 62%, var(--jaune) 94%, transparent 94%) no-repeat 0 0 / 0 100%; }
+.carte h3 a:hover, .une h3 a:hover { text-decoration: none; background-size: 100% 100%; }
+.carte { transition: background-color .15s; }
+.carte:active { background-color: #fafafa; }
+.une-image img, .carte.avec-image .vignette { border-radius: 14px; }
+
+/* Barre du bas : indicateur jaune derrière l'icône de la page en cours (comme les applis récentes) */
+@media (max-width: 700px) {
+  .onglets-bas svg { box-sizing: content-box; padding: 3px 16px; border-radius: 999px; transition: background-color .15s; }
+  .onglets-bas a[aria-current="page"] svg, .onglets-bas a[aria-current="true"] svg, .onglet-plus[open] summary svg { background: var(--jaune); }
+}
+
+/* Puces de la bande du haut : page en cours en noir, survol jaune pâle */
+.bandeau a:hover, .menu-rubriques summary:hover { background: #fbf1c4; }
+.partager:hover, .suivre:hover { background: #fbf1c4; }
+@media (prefers-reduced-motion: reduce) { .carte h3 a, .une h3 a, .carte, .onglets-bas svg { transition: none; } }
