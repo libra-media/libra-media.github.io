@@ -19,9 +19,10 @@
       <span class="faf-vs" aria-hidden="true">vs</span>
       <label>Candidat 2 <select id="faf-b">{% for n in p.candidats %}<option{% if loop.index == 2 %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
     </div>
-    <div class="faf-tableau" id="faf-tableau" aria-live="polite"></div>
+    <p class="lecteur-ecran" id="faf-statut" aria-live="polite"></p>
+    <div class="faf-tableau" id="faf-tableau"></div>
   </section>
-  <script type="application/json" id="faf-donnees">{{ {"themes": p.themes | map(attribute="nom") | list, "positions": p.faf} | tojson }}</script>
+  <script type="application/json" id="faf-donnees">{{ {"themes": p.themes_faf, "positions": p.faf} | tojson }}</script>
 
   <h2 class="titre-section">Thème par thème</h2>
   <nav class="themes-onglets" aria-label="Thèmes">
@@ -53,7 +54,7 @@
 (function () {
   var donnees = document.getElementById('faf-donnees');
   if (!donnees) return;
-  var d = JSON.parse(donnees.textContent), a = document.getElementById('faf-a'), b = document.getElementById('faf-b'), zone = document.getElementById('faf-tableau');
+  var d = JSON.parse(donnees.textContent), a = document.getElementById('faf-a'), b = document.getElementById('faf-b'), zone = document.getElementById('faf-tableau'), statut = document.getElementById('faf-statut');
   function esc(t) { return String(t || '').replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function cellule(nom, theme) {
     var x = (d.positions[nom] || {})[theme];
@@ -62,7 +63,8 @@
   }
   function afficher() {
     zone.innerHTML = '<table><thead><tr><th scope="col">Thème</th><th scope="col">' + esc(a.value) + '</th><th scope="col">' + esc(b.value) + '</th></tr></thead><tbody>' +
-      d.themes.map(function (t) { return '<tr><th scope="row">' + esc(t) + '</th>' + cellule(a.value, t) + cellule(b.value, t) + '</tr>'; }).join('') + '</tbody></table>';
+      d.themes.map(function (t) { return '<tr><th scope="row">' + esc(t[1]) + '</th>' + cellule(a.value, t[0]) + cellule(b.value, t[0]) + '</tr>'; }).join('') + '</tbody></table>';
+    statut.textContent = 'Tableau : ' + a.value + ' face à ' + b.value;
   }
   a.addEventListener('change', afficher); b.addEventListener('change', afficher); afficher();
 })();

@@ -340,7 +340,7 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
     for c in liste_candidats:
         mots = c.get("mots_cles") or [c["nom"]]
         cites = [a for a in articles_tries if _cite(a, mots)]
-        ses_sujets = [s for s in sujets_libra if any(_cite(a, mots) for a in s["articles"][:30])]
+        ses_sujets = [s for s in sujets_libra if any(_cite(a, mots) for a in s["articles"])]
         for s in ses_sujets:
             campagne.setdefault(s["id"], {"sujet": s, "candidats": []})["candidats"].append({"nom": c["nom"], "slug": _slug(c["nom"])})
         familles = Counter(a.get("type_media") or "Autre" for a in cites)
@@ -370,9 +370,9 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
     actu_campagne = sorted(campagne.values(), key=lambda x: -x["sujet"]["nb_medias"])[:9]
     # Compte à rebours jusqu'au premier tour (date officielle de config/elections.yaml)
     try:
-        jours_scrutin = (datetime.fromisoformat(str(elections.get("election", {}).get("premier_tour"))).date()
+        jours_scrutin = (datetime.fromisoformat(str((elections.get("election") or {}).get("premier_tour"))).date()
                          - datetime.now(ZoneInfo("Europe/Paris")).date()).days
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, AttributeError):
         jours_scrutin = None
     jours_inscription = (datetime(2027, 3, 12).date() - datetime.now(ZoneInfo("Europe/Paris")).date()).days  # date limite officielle
     pages = {
@@ -387,6 +387,7 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
         "comparateur.html": {"p": positions, "fiches": {c["nom"]: c["slug"] for c in candidats}},
         "presidentielle-2027.html": {"election": elections.get("election", {}), "candidats": candidats, "calendrier": charger_calendrier(),
                                      "barometre": barometre, "actu_campagne": actu_campagne, "jours_scrutin": jours_scrutin,
+                                     "nb_sources": len(actifs),
                                      "maj_candidats": maj_candidats, "source_candidats": SOURCE_CANDIDATS},
         "newsletter.html": {"newsletter_url": reglages.get("newsletter_url") or ""},
         "peines.html": {"peines": peines, "pays": list(peines[0]["cases"]) if peines else []},
@@ -409,6 +410,16 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
 LIEN_EXTERNE = re.compile(r'<a\b([^>]*?)\bhref="(https?://[^"]+)"([^>]*)>(.*?)</a>', re.S | re.I)
 
 
+def _url_gouv(url):
+    """Adresse officielle en .gouv.fr, sans astuce d'écriture qui tromperait le navigateur (« \\ », « @ »)."""
+    try:
+        p = urlparse(url)
+        return (p.scheme == "https" and "\\" not in url and "@" not in p.netloc
+                and (p.hostname or "").endswith(".gouv.fr") and p.port in (None, 443))
+    except ValueError:
+        return False
+
+
 def _sans_liens_externes(dossier, site_url):
     """Le lecteur reste sur Libra : tout lien vers un autre site devient une citation en texte
     (titre, média, source restent écrits, avec la même mise en forme). Sont gardés : le petit lien
@@ -420,7 +431,7 @@ def _sans_liens_externes(dossier, site_url):
     def remplacer(m):
         avant, url, apres, texte = m.groups()
         classes = avant + apres
-        officiel = re.search(r'\bclass="[^"]*\blien-officiel\b', classes) and urlparse(url).netloc.endswith(".gouv.fr")
+        officiel = re.search(r'\bclass="[^"]*\blien-officiel\b', classes) and _url_gouv(url)
         if url.startswith(gardes) or officiel or re.search(r'\bclass="[^"]*\blien-source\b', classes):
             return m.group(0)
         classe = re.search(r'\bclass="([^"]*)"', avant + apres)

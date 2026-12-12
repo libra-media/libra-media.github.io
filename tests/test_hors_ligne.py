@@ -226,13 +226,17 @@ def main():
     # Le lecteur reste sur Libra : seuls les articles (nouvel onglet) et « Signaler une erreur » sortent du site
     import re as _re
     from libra.config import SIGNALER
+    from libra.site import _url_gouv
+    for piege in ("https://evil.com\\@x.gouv.fr/", "https://evil.com/?x=.gouv.fr/", "https://x.gouv.fr.evil.com/", "http://x.gouv.fr/", "https://a@x.gouv.fr/"):
+        assert not _url_gouv(piege), piege
+    assert _url_gouv("https://www.service-public.gouv.fr/particuliers/vosdroits/F1604")
     nb_articles = 0
     for page in public.rglob("*.html"):
         for balise, url in _re.findall(r'(<a\b[^>]*href="(https?://[^"]+)"[^>]*>)', page.read_text()):
             if url.startswith((SIGNALER, "https://libra-media.github.io/")):
                 continue
             if 'lien-officiel' in balise:
-                assert ".gouv.fr/" in url, f"lien officiel hors .gouv.fr dans {page.name} : {url}"
+                assert _url_gouv(url), f"lien officiel hors .gouv.fr dans {page.name} : {url}"
                 continue
             assert 'class="lien-source"' in balise and 'target="_blank"' in balise, f"lien externe hors « source » dans {page.name} : {url}"
             nb_articles += 1
