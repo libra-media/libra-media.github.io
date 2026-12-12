@@ -19,7 +19,7 @@ URL = "https://www.data.gouv.fr/api/1/datasets/r/06237c53-76bd-4224-9805-418e125
 PAGE = "https://www.data.gouv.fr/datasets/candidatures-a-lelection-presidentielle-2027-statuts-sources"
 CACHE = DOSSIER_DATA / "candidats.json"
 # Noms de famille trop courants pour chercher les articles avec le seul nom
-NOMS_AMBIGUS = {"philippe", "bertrand", "mathieu", "legendre", "durif"}
+NOMS_AMBIGUS = {"philippe", "bertrand", "mathieu", "legendre", "durif", "markovic", "roussel", "dubuisson", "becht", "egger"}  # noms de famille trop courants : seul le nom complet compte
 
 
 def _norm(s):

@@ -67,6 +67,9 @@
 
   <section class="boite">
     <h2><a href="presidentielle-2027.html">Présidentielle 2027</a></h2>
+    {% if jours_scrutin and jours_scrutin > 0 %}<p class="compte-a-rebours"><strong>J-{{ jours_scrutin }}</strong> avant le premier tour</p>{% endif %}
+    {% if barometre %}<p class="petit">Les plus cités dans les médias cette semaine :</p>
+    <ol class="mini-barometre">{% for b in barometre %}<li><a href="candidat/{{ b.slug }}.html">{{ b.nom }}</a> <span>{{ b.n }} art.</span></li>{% endfor %}</ol>{% endif %}
     <p>Les candidats, leurs positions thème par thème et les sondages, avec la même grille pour tous.</p>
     <p class="liens-boite"><a class="fleche" href="comparateur.html">Qui propose quoi ?</a> <a class="fleche" href="presidentielle-2027.html">Les candidats</a> <a class="fleche" href="sondages.html">Les sondages</a></p>
   </section>

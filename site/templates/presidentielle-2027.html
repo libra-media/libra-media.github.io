@@ -3,7 +3,7 @@
 {% block contenu %}
 <section class="page-tete">
   <img src="{{ img('politique', 1600, 600) }}" alt="{{ IMAGES.politique.alt }}" width="1600" height="600">
-  <h1>Présidentielle 2027</h1>
+  <h1>Présidentielle 2027{% if jours_scrutin and jours_scrutin > 0 %} <span class="j-moins">J-{{ jours_scrutin }}</span>{% endif %}</h1>
 </section>
 <section class="page-corps">
   <p class="chapeau-page">Premier tour le {{ election.premier_tour | date_fr }}, second tour le {{ election.second_tour | date_fr }}. Les candidats ont jusqu'au {{ election.fin_parrainages | date_fr }} pour réunir 500 parrainages d'élus ; le Conseil constitutionnel publiera ensuite la liste officielle. <a href="{{ election.source_dates }}" rel="noopener" target="_blank">Source</a></p>

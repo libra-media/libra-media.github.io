@@ -618,3 +618,12 @@ h1 { font-weight: 800; letter-spacing: -0.03em; }
 .barometre .b-val small { font-weight: 400; color: var(--muted); }
 .tous-articles summary { cursor: pointer; font-weight: 600; margin: 6px 0 10px; }
 @media (max-width: 600px) { .barometre li { grid-template-columns: 1fr auto; } .barometre .b-barre { grid-column: 1 / -1; grid-row: 2; } }
+
+/* Compte à rebours et mini-baromètre 2027 */
+.compte-a-rebours { margin: 4px 0 10px; font-size: 0.95rem; }
+.compte-a-rebours strong { background: var(--jaune); padding: 1px 8px; border-radius: 6px; font-size: 1.1rem; }
+.mini-barometre { margin: 6px 0 12px; padding-left: 1.4em; font-size: 0.95rem; }
+.mini-barometre li { padding: 3px 0; }
+.mini-barometre a { font-weight: 600; text-decoration: none; }
+.mini-barometre span { color: var(--muted); font-size: 0.85rem; }
+.j-moins { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 12px; border-radius: 8px; background: var(--jaune); color: #111; font-size: 0.5em; letter-spacing: 0; }

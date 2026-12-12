@@ -368,17 +368,23 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
                          "nb_medias": c["nb_medias"], "familles": c["familles"]} for c in candidats if c["nb_articles"]),
                        key=lambda b: -b["n"])
     actu_campagne = sorted(campagne.values(), key=lambda x: -x["sujet"]["nb_medias"])[:9]
+    # Compte à rebours jusqu'au premier tour (date officielle de config/elections.yaml)
+    try:
+        jours_scrutin = (datetime.fromisoformat(str(elections.get("election", {}).get("premier_tour"))).date()
+                         - datetime.now(ZoneInfo("Europe/Paris")).date()).days
+    except (TypeError, ValueError):
+        jours_scrutin = None
     pages = {
         "angles-morts.html": {"angles_morts": angles_morts},
         "vrai-ou-faux.html": {"verifications": verifications, "sources": SOURCES_VERIF},
-        "index.html": {"rubriques": rubriques, "nationaux": nationaux, "par_rubrique": par_rubrique, "regions": resume_regions, "nb_articles": len(articles),
+        "index.html": {"barometre": barometre[:5], "jours_scrutin": jours_scrutin, "rubriques": rubriques, "nationaux": nationaux, "par_rubrique": par_rubrique, "regions": resume_regions, "nb_articles": len(articles),
                        "nb_sources": len(actifs), "angles_morts": angles_morts, "verifications": verifications[:4]},
         "recherche.html": {},
         "sondages.html": {"s": _sondages, "silence": _silence},
         "partage.html": {"carrousels": carrousels},
         "comparateur.html": {"p": positions, "fiches": {c["nom"]: c["slug"] for c in candidats}},
         "presidentielle-2027.html": {"election": elections.get("election", {}), "candidats": candidats, "calendrier": charger_calendrier(),
-                                     "barometre": barometre, "actu_campagne": actu_campagne,
+                                     "barometre": barometre, "actu_campagne": actu_campagne, "jours_scrutin": jours_scrutin,
                                      "maj_candidats": maj_candidats, "source_candidats": SOURCE_CANDIDATS},
         "newsletter.html": {"newsletter_url": reglages.get("newsletter_url") or ""},
         "peines.html": {"peines": peines, "pays": list(peines[0]["cases"]) if peines else []},
