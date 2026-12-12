@@ -199,6 +199,7 @@ def generer(prompt, systeme="Tu es un rédacteur neutre et factuel.", max_tokens
             return generer(prompt, systeme, max_tokens)
         if r.status_code == 429:
             _en_pause_jusqua[f["nom"]] = time.time() + f.get("pause_quota", PAUSE_QUOTA)
+            print(f"[relais] {f['nom']} : quota atteint, pause {f.get('pause_quota', PAUSE_QUOTA)} s")
             erreurs.append(f"{f['nom']} : quota atteint")
             continue
         if r.status_code >= 500:
