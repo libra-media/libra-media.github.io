@@ -57,7 +57,7 @@ button { font: inherit; cursor: pointer; }
   .recherche { flex: 1 1 160px; }
   .menu-regions div { position: fixed; left: 8px; right: 8px; top: 110px; width: auto; grid-template-columns: 1fr 1fr; }
   /* Barres qui défilent : fondu à droite pour montrer qu'il y a une suite */
-  .liens, .bandeau { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); padding-right: 28px; }
+  .liens.deborde, .bandeau.deborde { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); padding-right: 28px; }
 }
 @media (max-width: 600px) {
   .recherche input { padding: 9px 10px; font-size: 0.88rem; }

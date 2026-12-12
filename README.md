@@ -61,7 +61,7 @@ Tester sans internet : `python -m tests.test_hors_ligne`.
 
 ## Signaler une erreur
 
-Chaque page sujet a un lien « Signaler une erreur » qui ouvre un signalement public prérempli dans ce dépôt (onglet Issues). Une correction justifiée par une source est appliquée.
+Chaque page sujet a un lien « Signaler une erreur » qui ouvre un signalement public prérempli dans ce dépôt (onglet Issues). Chaque demande accompagnée d'une source est examinée.
 
 ## Vrai ou faux
 

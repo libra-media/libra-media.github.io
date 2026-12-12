@@ -167,7 +167,7 @@ def main():
     assert "Ce chiffre sur le chômage est-il exact ?" in vof and "Article ordinaire" not in vof
     assert "vrai-ou-faux.html" in index and "Ce chiffre sur le chômage" in index
     plan = (public / "sitemap.xml").read_text()
-    assert "https://libra-media.github.io/index.html" in plan and "newsletter/" not in plan
+    assert "<loc>https://libra-media.github.io/</loc>" in plan and "index.html" not in plan and "newsletter/" not in plan
     assert "Sitemap: https://libra-media.github.io/sitemap.xml" in (public / "robots.txt").read_text()
     assert '<meta property="og:title" content="Jean Test">' in cand
     pres = (public / "presidentielle-2027.html").read_text()

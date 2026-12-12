@@ -48,6 +48,8 @@ def charger_referentiel():
     try:
         communes = requests.get(URL_COMMUNES, timeout=60).json()
         deps = requests.get(URL_DEPARTEMENTS, timeout=60).json()
+        if not (isinstance(communes, list) and isinstance(deps, list)):
+            raise ValueError("réponse inattendue du service")
     except (requests.RequestException, ValueError) as e:
         # Sans référentiel, le site est publié sans localisation plutôt que pas du tout ;
         # rien n'est mis en cache, le téléchargement sera retenté à la mise à jour suivante.

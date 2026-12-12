@@ -97,7 +97,7 @@
         liste.innerHTML = res.map(function (c, i) {
           return '<li><button type="button" data-i="' + cs.indexOf(c) + '">' + esc(c[0]) + " <small>(" + esc(c[1]) + ")</small></button></li>";
         }).join("") || "<li><em>Aucune commune trouvée (seules les communes de plus de 2 000 habitants sont listées, essayez la ville la plus proche).</em></li>";
-      });
+      }).catch(function () { liste.innerHTML = "<li><em>Liste des communes momentanément indisponible.</em></li>"; });
     });
     liste.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-i]");
@@ -111,7 +111,7 @@
           var best = null, bd = 1e9;
           cs.forEach(function (c) { if (c[3] == null) return; var d = distance(la, lo, c[3], c[4]); if (d < bd) { bd = d; best = c; } });
           if (best) choisir(best);
-        });
+        }).catch(function () { liste.innerHTML = "<li><em>Liste des communes momentanément indisponible.</em></li>"; });
       }, function () { saisie.focus(); }, { maximumAge: 600000, timeout: 10000 });
     });
     document.getElementById("changer-ville").addEventListener("click", function () {
@@ -232,12 +232,22 @@
     document.querySelectorAll(".niveaux a, .bandeau a, .onglets-bas a, .onglet-plus .feuille a").forEach(function (a) {
       var cible = (a.getAttribute("href") || "").split("?")[0].split("#")[0];
       var page = cible.split("/").pop();
-      var memeDossier = cible.indexOf("rubrique/") === -1 || location.pathname.indexOf("/rubrique/") !== -1;
+      var memeDossier = (cible.indexOf("rubrique/") !== -1) === (location.pathname.indexOf("/rubrique/") !== -1);
       if (page === ici && memeDossier) {
         a.setAttribute("aria-current", "page");
         a.classList.add("actif");
       }
     });
+    // Fondu à droite seulement si la barre déborde vraiment (sinon le dernier lien serait estompé pour rien)
+    function deborde() {
+      document.querySelectorAll(".liens, .bandeau").forEach(function (b) {
+        var fin = b.scrollLeft + b.clientWidth >= b.scrollWidth - 4;
+        b.classList.toggle("deborde", b.scrollWidth > b.clientWidth + 4 && !fin);
+      });
+    }
+    deborde();
+    window.addEventListener("resize", deborde);
+    document.querySelectorAll(".liens, .bandeau").forEach(function (b) { b.addEventListener("scroll", deborde, { passive: true }); });
     // Le volet « Plus » se referme quand on touche ailleurs
     var plus = document.querySelector(".onglet-plus");
     if (plus) document.addEventListener("click", function (e) {

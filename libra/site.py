@@ -350,7 +350,7 @@ def _plan_du_site(site_url):
         from xml.sax.saxutils import escape
         pages = sorted(p.relative_to(DOSSIER_SITE).as_posix() for p in DOSSIER_SITE.rglob("*.html")
                        if p.relative_to(DOSSIER_SITE).parts[0] != "newsletter")
-        lignes = "".join(f"<url><loc>{escape(site_url + p)}</loc></url>\n" for p in pages)
+        lignes = "".join(f"<url><loc>{escape(site_url + ("" if p == "index.html" else p))}</loc></url>\n" for p in pages)
         (DOSSIER_SITE / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + lignes + "</urlset>\n", encoding="utf-8")
