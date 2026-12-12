@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block titre %}Sondages présidentielle 2027{% endblock %}
+{% block description %}Les intentions de vote publiées pour la présidentielle 2027, avec l'institut, le commanditaire, les dates, l'échantillon, la marge d'erreur et la notice de chaque sondage.{% endblock %}
+{% macro nom_candidat(c) %}{% if c.slug %}<a href="candidat/{{ c.slug }}.html">{{ c.nom }}</a>{% else %}{{ c.nom }}{% endif %}{% endmacro %}
 {% block contenu %}
 <div class="niveau-entete">
   <h1>Sondages · présidentielle 2027</h1>
-  <p>Les intentions de vote publiées par les instituts de sondage, reprises telles quelles. Un sondage mesure un rapport de force à une date donnée : ce n'est pas une prévision du résultat.</p>
+  <p>Les intentions de vote publiées par les instituts, reprises telles quelles, avec les mentions que la loi impose pour chacune. Un sondage mesure un rapport de force à une date donnée, avec une marge d'erreur : ce n'est pas une prévision du résultat.</p>
 </div>
 <div class="niveau-corps">
 {% if silence %}
@@ -11,27 +13,66 @@
 {% elif not s %}
   <p class="vide">Les sondages sont momentanément indisponibles. Ils reviendront à la prochaine mise à jour.</p>
 {% else %}
-  <h2 class="titre-section">Premier tour : fourchette sur 30 jours</h2>
-  <p class="meta">{{ s.nb_recents }} hypothèse{{ 's' if s.nb_recents > 1 }} testée{{ 's' if s.nb_recents > 1 }} dans les 30 jours précédant le dernier sondage (terrain achevé le {{ s.dernier.isoformat() | date_fr }}), par {{ s.instituts | join(", ") }}. La barre va du score le plus bas au plus haut ; le trait marque la moyenne. Les candidats ne sont pas tous testés dans toutes les hypothèses.</p>
-  <ul class="fourchettes">
-  {% for c in s.candidats %}
-    <li><span class="f-nom">{{ c.nom }}</span>
-      <span class="f-barre" aria-hidden="true"><span class="f-plage" style="left: {{ (c.min / 40 * 100) | round(1) if c.min < 40 else 100 }}%; width: {{ ((c.max - c.min) / 40 * 100) | round(1) }}%"></span><span class="f-moy" style="left: {{ (c.moyenne / 40 * 100) | round(1) if c.moyenne < 40 else 100 }}%"></span></span>
-      <span class="f-val">{% if c.min == c.max %}{{ c.min }} %{% else %}{{ c.min }} à {{ c.max }} %{% endif %} <small>({{ c.nb }} hyp.)</small></span></li>
-  {% endfor %}
-  </ul>
+  {% set r = s.reference %}
+  {% if r %}
+  <section class="bloc-sondage" aria-labelledby="titre-reference">
+    <h2 class="titre-section" id="titre-reference">Premier tour : le sondage de référence</h2>
+    <p class="sous-titre-sondage"><strong>{{ r.institut }}</strong> pour {{ r.commanditaire }}, publié le {{ r.date.isoformat() | date_fr }}{% if r.hypothese %} · {{ r.hypothese }}{% endif %}</p>
+    {% set echelle = [r.candidats[0].score, 40] | max %}
+    <ol class="barres-sondage">
+    {% for c in r.candidats %}
+      <li><span class="b-nom">{{ nom_candidat(c) }}{% if c.parti %} <small>{{ c.parti }}</small>{% endif %}</span>
+        <span class="b-barre" aria-hidden="true"><span class="b-plein" style="width: {{ (c.score / echelle * 100) | round(1) }}%"></span>{% set bas = [c.score - c.marge, 0] | max %}<span class="b-marge" style="left: {{ (bas / echelle * 100) | round(1) }}%; width: {{ ((c.score + c.marge - bas) / echelle * 100) | round(1) }}%"></span></span>
+        <span class="b-val">{{ c.score | nombre_fr }} %<small> ± {{ c.marge | nombre_fr }}</small></span></li>
+    {% endfor %}
+    </ol>
+    <p class="meta mentions">Sondage {{ r.institut }} pour {{ r.commanditaire }}, {{ r.terrain_complet }}, auprès de {{ r.echantillon or r.echantillon_complet }}. Intentions de vote en % des suffrages exprimés{% if r.hypothese %}, {{ r.hypothese }} : les autres hypothèses testent d'autres listes de candidats{% endif %}. Marge d'erreur, par référence à un sondage aléatoire de {{ r.n }} personnes : ± {{ r.marge_max | nombre_fr }} points au plus (zone hachurée sur chaque barre) ; elle est un peu plus large sur la seule base des exprimés. Toute personne a le droit de consulter la notice de ce sondage auprès de la Commission des sondages : <a href="{{ r.lien }}" rel="noopener" target="_blank">voir la notice{% if r.numero %} n° {{ r.numero }}{% endif %}</a>.</p>
+  </section>
+  {% endif %}
 
-  <h2 class="titre-section">Les derniers sondages, un par un</h2>
-  {% for p in s.sondages[:20] %}
+  {% if s.duels %}
+  <section class="bloc-sondage" aria-labelledby="titre-duels">
+    <h2 class="titre-section" id="titre-duels">Second tour : les duels testés</h2>
+    <ul class="duels">
+    {% for d in s.duels %}
+      <li>
+        <div class="duel-noms"><span>{{ d.a }} <b>{{ d.score_a | nombre_fr }} %</b></span><span><b>{{ d.score_b | nombre_fr }} %</b> {{ d.b }}</span></div>
+        <div class="duel-barre" role="img" aria-label="{{ d.a }} {{ d.score_a | nombre_fr }} %, {{ d.b }} {{ d.score_b | nombre_fr }} %"><span style="width: {{ d.score_a }}%"></span></div>
+        <p class="meta">{{ d.institut }} pour {{ d.commanditaire }}, terrain {{ d.terrain }}, {{ d.echantillon }}, publié le {{ d.date.isoformat() | date_fr }}. Marge d'erreur, par référence à un sondage aléatoire de {{ d.n }} personnes : ± {{ d.marge_max | nombre_fr }} points au plus. Toute personne a le droit de consulter la notice de ce sondage auprès de la <a href="https://www.commission-des-sondages.fr" rel="noopener" target="_blank">Commission des sondages</a> : <a href="{{ d.lien }}" rel="noopener" target="_blank">voir la notice{% if d.numero %} n° {{ d.numero }}{% endif %}</a>.</p>
+      </li>
+    {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if s.fourchettes %}
+  {% set pe = s.periode %}
+  <section class="bloc-sondage" aria-labelledby="titre-fourchettes">
+    <h2 class="titre-section" id="titre-fourchettes">Tous instituts : du score le plus bas au plus haut</h2>
+    <p class="meta">D'après les {{ pe.nb }} sondages publiés du {{ pe.debut.isoformat() | date_fr }} au {{ pe.fin.isoformat() | date_fr }} dont les chiffres ont pu être vérifiés ({{ pe.instituts | join(", ") }}). Les écarts tiennent aux instituts, aux dates et surtout aux hypothèses : un candidat monte quand un concurrent proche n'est pas testé. Seuls les candidats cités dans au moins deux sondages figurent ici. Mentions et notices de chaque sondage plus bas.</p>
+    <ul class="fourchettes">
+    {% for c in s.fourchettes %}
+      <li><span class="f-nom">{{ nom_candidat(c) }}{% if c.parti %} <small>{{ c.parti }}</small>{% endif %}</span>
+        <span class="f-barre" aria-hidden="true"><span class="f-plage" style="left: {{ ([c.min, 40] | min) / 40 * 100 }}%; width: {{ (([c.max, 40] | min) - ([c.min, 40] | min)) / 40 * 100 }}%"></span></span>
+        <span class="f-val">{% if c.min == c.max %}{{ c.min | nombre_fr }} %{% else %}{{ c.min | nombre_fr }} à {{ c.max | nombre_fr }} %{% endif %} <small>({{ c.nb }} sondages)</small></span></li>
+    {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if s.liste %}
+  <h2 class="titre-section">Chaque sondage publié</h2>
+  <p class="meta">Le résumé est celui de la source, repris mot pour mot. Quand elle n'a pas pu vérifier les chiffres d'un sondage, elle le dit. Quand la date de terrain, l'échantillon ou la notice manquent, Libra retire les chiffres du résumé.</p>
+  {% for p in s.liste %}
   <details class="depli sondage">
-    <summary><span class="depli-nom">{{ p.institut }}</span><span class="depli-nb">{{ p.tour }}{{ 'er' if p.tour == '1' else 'nd' }} tour · {{ p.fin.isoformat() | date_fr }}</span><span class="depli-apercu">{% for x in p.scores[:3] %}{{ x.candidat }} {{ x.score }} %{% if not loop.last %} · {% endif %}{% endfor %}</span></summary>
-    <table class="tableau-sondage">
-      {% for x in p.scores %}<tr><td>{{ x.candidat }}</td><td>{{ x.score }} %</td></tr>{% endfor %}
-    </table>
-    <p class="meta mentions">Sondage {{ p.institut }}{% if p.commanditaire %} pour {{ p.commanditaire }}{% endif %}{% if p.debut %}, réalisé du {{ p.debut.isoformat() | date_fr }} au {{ p.fin.isoformat() | date_fr }}{% else %}, terrain achevé le {{ p.fin.isoformat() | date_fr }}{% endif %}{% if p.echantillon %}, auprès de {{ p.echantillon }} personnes{% endif %}{% if p.hypothese %}, hypothèse « {{ p.hypothese }} »{% endif %}.{% if p.marge %} Marge d'erreur : {{ p.marge }}.{% else %} La marge d'erreur, de l'ordre de 1 à 3 points selon l'échantillon et le score, figure dans la notice.{% endif %} Toute personne a le droit de consulter la notice de ce sondage auprès de la Commission des sondages{% if p.notice %} : <a href="{{ p.notice }}" rel="noopener" target="_blank">voir la notice</a>{% endif %}.</p>
+    <summary><span class="depli-nom">{{ p.institut }}</span><span class="depli-nb">{{ p.date.isoformat() | date_fr }}</span><span class="depli-apercu">{% if p.commanditaire %}pour {{ p.commanditaire }}{% endif %}{% if p.reference %} · sondage de référence{% endif %}</span></summary>
+    {% if p.resume %}<p class="resume-sondage">{{ p.resume }}</p>{% endif %}
+    {% if not p.mentions_completes %}<p class="meta">Chiffres non affichés : les mentions légales de ce sondage sont incomplètes dans la source. Consultez la publication d'origine.</p>{% endif %}
+    <p class="meta mentions">Sondage {{ p.institut }}{% if p.commanditaire %} pour {{ p.commanditaire }}{% endif %}, publié le {{ p.date.isoformat() | date_fr }}{% if p.terrain %}, terrain {{ p.terrain }}{% endif %}{% if p.echantillon %}, {{ p.echantillon }}{% endif %}{% if p.nb_hypotheses %}, {{ p.nb_hypotheses }} hypothèse{{ 's' if p.nb_hypotheses != '1' }} de 1er tour{% endif %}.{% if p.marge_max %} Marge d'erreur, par référence à un sondage aléatoire de {{ p.n }} personnes : ± {{ p.marge_max | nombre_fr }} points au plus.{% else %} La marge d'erreur figure dans la notice.{% endif %} Toute personne a le droit de consulter la notice de ce sondage auprès de la <a href="https://www.commission-des-sondages.fr" rel="noopener" target="_blank">Commission des sondages</a>{% if p.lien %} · <a href="{{ p.lien }}" rel="noopener" target="_blank">{% if 'commission-des-sondages' in p.lien %}voir la notice{% if p.numero %} n° {{ p.numero }}{% endif %}{% else %}voir la publication{% endif %}</a>{% endif %}.</p>
   </details>
   {% endfor %}
-  <p class="meta">Source : jeu de données ouvert <a href="{{ s.source }}" rel="noopener" target="_blank">« Présidentielle 2027 : sondages, candidatures et projection départementale »</a> (association Repère 2027, data.gouv.fr, Licence Ouverte 2.0), établi à partir des notices de la <a href="https://www.commission-des-sondages.fr" rel="noopener" target="_blank">Commission des sondages</a>. Libra ne commande ni ne réalise aucun sondage.</p>
+  {% endif %}
+  <p class="meta source-sondages">Source : jeu de données ouvert <a href="{{ s.source }}" rel="noopener" target="_blank">« Présidentielle 2027 : sondages, candidatures et projection départementale »</a> (association Repère 2027, data.gouv.fr, Licence Ouverte 2.0), établi à partir des notices de la <a href="https://www.commission-des-sondages.fr" rel="noopener" target="_blank">Commission des sondages</a>. Les chiffres sont relus automatiquement à chaque mise à jour : un chiffre qui ne concorde pas avec la source n'est pas affiché. Libra ne commande ni ne réalise aucun sondage. Une erreur ? <a href="{{ SIGNALER }}" rel="noopener" target="_blank">Signalez-la</a>.</p>
 {% endif %}
 </div>
 {% endblock %}

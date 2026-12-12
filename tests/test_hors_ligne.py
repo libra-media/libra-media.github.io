@@ -80,6 +80,21 @@ FLUX["https://www.lemonde.fr/les-decodeurs/rss_full.xml"] = _rss([
 ])
 
 
+# Sondages : les quatre fichiers du jeu Repère 2027, à leurs adresses de secours (l'API répond 404)
+from tests import test_sondages as _ts
+from libra import sondages as _sondages
+for _cle, _contenu in (("liste", _ts.LISTE), ("reference", _ts.REFERENCE), ("duels", _ts.DUELS), ("evolution", _ts.EVOLUTION)):
+    FLUX[_sondages.RESSOURCE + _sondages.FICHIERS[_cle][1]] = _contenu.encode("utf-8")
+
+# Comparateur : une position établie, une absente, un lien piégé parmi les sources
+from libra import positions as _positions
+FLUX[_positions.RESSOURCE + _positions.IDENT] = """theme_id;theme;candidat;parti;position_etablie;resume;detail;date_position;date_position_iso;note_de_datation;citation;sources;source_premiere_main_a_consulter;url_repere2027
+retraites;Retraites;Jean Test;Parti A;oui;Retour à 62 ans;Il propose de revenir à 62 ans.;27 août 2026;2026-08-27;;Travailler moins longtemps;https://x.test/retraites | javascript:alert(3);;https://repere2027.fr/programmes/retraites/#jean-test
+retraites;Retraites;Anne Autre;Parti B;non;Aucune position publiée pour 2027 à ce jour;Nous avons consulté son site.;;;;;;https://x.test/site-anne;
+immigration;Immigration;Jean Test;Parti A;oui;Quotas annuels votés au Parlement;Détail.;1er septembre 2026;;;;https://x.test/immigration;;
+""".encode("utf-8")
+
+
 def faux_get(url, **kw):
     if url in FLUX:
         return Reponse(FLUX[url])
@@ -173,6 +188,15 @@ def main():
     pres = (public / "presidentielle-2027.html").read_text()
     assert "2 candidatures" in pres and "Anne Autre" not in pres
     assert "Occitanie" in (public / "newsletter" / "occitanie.html").read_text()
+    sond = (public / "sondages.html").read_text()
+    assert "Premier tour : le sondage de référence" in sond and "32,5 %" in sond and "± 2,3" in sond
+    assert "notice n° 10324" in sond and "Second tour : les duels testés" in sond and "Jean-Luc Mélenchon" in sond
+    assert "javascript:" not in sond.lower(), "lien piégé publié dans les sondages"
+    comp = (public / "comparateur.html").read_text()
+    assert "Retour à 62 ans" in comp and "Aucune position publiée" in comp and "sans-position" in comp
+    assert 'href="https://x.test/retraites"' in comp and "javascript:" not in comp.lower(), "lien piégé publié dans le comparateur"
+    assert 'href="candidat/jean-test.html"' in comp and "1 candidat sur 2 a une position" in comp
+    assert "Ses positions, thème par thème" in cand and "comparateur.html#t-retraites" in cand and "Quotas annuels" in cand
     assert "bientôt" in (public / "newsletter.html").read_text()
     print(f"\nTEST OK — site généré dans {public}")
     return public

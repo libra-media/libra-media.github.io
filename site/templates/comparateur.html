@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titre %}Qui propose quoi ? Les candidats thème par thème{% endblock %}
+{% block description %}Retraites, impôts, immigration, santé, sécurité, écologie, Europe, école : la position de chaque candidat à la présidentielle 2027, datée et sourcée.{% endblock %}
+{% block contenu %}
+<div class="niveau-entete">
+  <h1>Qui propose quoi ?</h1>
+  <p>La position de chaque candidat à la présidentielle 2027, thème par thème. Chaque position est datée et renvoie à ses sources. Quand un candidat n'a encore rien publié sur un thème, c'est écrit, avec ce qui a été cherché.</p>
+</div>
+<div class="niveau-corps">
+{% if not p %}
+  <p class="vide">Le comparateur est momentanément indisponible. Il reviendra à la prochaine mise à jour.</p>
+{% else %}
+  <nav class="themes-onglets" aria-label="Thèmes">
+  {% for t in p.themes %}<a href="#t-{{ t.id }}" data-theme="{{ t.id }}">{{ t.nom }}</a>{% endfor %}
+  </nav>
+  {% for t in p.themes %}
+  <section class="theme-comparateur" id="t-{{ t.id }}" aria-labelledby="h-{{ t.id }}">
+    <h2 class="titre-section" id="h-{{ t.id }}">{{ t.nom }}</h2>
+    <p class="meta">{{ t.nb_etablies }} candidat{{ 's' if t.nb_etablies > 1 }} sur {{ t.positions | length }} {{ 'ont' if t.nb_etablies > 1 else 'a' }} une position publiée et sourcée. Ordre alphabétique du nom de famille.</p>
+    {% for x in t.positions %}
+    <details class="depli position{% if not x.etablie %} sans-position{% endif %}">
+      <summary><span class="depli-nom">{{ x.candidat }}</span><span class="depli-nb">{{ x.parti }}</span><span class="position-resume">{{ x.resume }}</span></summary>
+      <div class="position-corps">
+        {% if x.citation %}<blockquote>« {{ x.citation }} »</blockquote>{% endif %}
+        <p>{{ x.detail }}</p>
+        <p class="meta">{% if x.date %}Position du {{ x.date }}{% if x.note %} ({{ x.note }}){% endif %}. {% endif %}
+        {% if x.sources %}Sources : {% for u in x.sources %}<a href="{{ u }}" rel="noopener" target="_blank">{{ u | domaine }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.{% endif %}
+        {% if x.premiere_main %} À consulter : <a href="{{ x.premiere_main }}" rel="noopener" target="_blank">{{ x.premiere_main | domaine }}</a>.{% endif %}
+        {% if fiches.get(x.candidat) %} <a href="candidat/{{ fiches.get(x.candidat) }}.html">Fiche de {{ x.candidat }}</a>.{% endif %}</p>
+      </div>
+    </details>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  <p class="meta source-sondages">Source : fichier « positions des candidats par thème » du jeu de données ouvert <a href="{{ p.source }}" rel="noopener" target="_blank">« Présidentielle 2027 : sondages, candidatures et projection départementale »</a> (association Repère 2027, data.gouv.fr, Licence Ouverte 2.0), repris sans réécriture et mis à jour à chaque publication de la source. Une position manque ou a changé ? <a href="{{ SIGNALER }}?title={{ 'Comparateur : position à corriger' | urlencode }}" rel="noopener" target="_blank">Signalez-le</a> avec une source.</p>
+{% endif %}
+</div>
+<script>
+(function () {
+  var onglets = document.querySelectorAll('.themes-onglets a');
+  var sections = document.querySelectorAll('.theme-comparateur');
+  if (!onglets.length) return;
+  function montrer(id) {
+    var trouve = false;
+    sections.forEach(function (s) { var oui = s.id === 't-' + id; s.hidden = !oui; trouve = trouve || oui; });
+    if (!trouve) { sections.forEach(function (s, i) { s.hidden = i > 0; }); id = onglets[0].dataset.theme; }
+    onglets.forEach(function (a) { var oui = a.dataset.theme === id; a.classList.toggle('actif', oui); if (oui) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  onglets.forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); montrer(a.dataset.theme); });
+  });
+  montrer(location.hash.replace('#t-', ''));
+})();
+</script>
+{% endblock %}

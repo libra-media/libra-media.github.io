@@ -35,6 +35,7 @@ jobs:
           cp -r . "$RUNNER_TEMP/essai" && cd "$RUNNER_TEMP/essai"
           python -m tests.test_hors_ligne
           python -m tests.test_fusion
+          python -m tests.test_sondages
 
       # Les articles collectés ne sont plus enregistrés dans le dépôt (dont l'historique garde tout) :
       # ils vivent dans le cache de GitHub Actions, d'une mise à jour à l'autre, et sont effacés après 30 jours.

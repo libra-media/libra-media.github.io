@@ -15,6 +15,17 @@
 {% endif %}
 <p>{% if c.programme %}<a class="bouton" href="{{ c.programme }}" rel="noopener" target="_blank">Lire le programme complet</a>{% else %}Programme complet pas encore publié.{% endif %}{% if c.site %} <a href="{{ c.site }}" rel="noopener" target="_blank">Site de campagne</a>{% endif %}</p>
 
+{% if c.positions %}
+<h2>Ses positions, thème par thème</h2>
+<dl class="positions-candidat">
+{% for x in c.positions %}
+  <dt><a href="{{ base }}comparateur.html#t-{{ x.theme_id }}">{{ x.theme }}</a></dt>
+  <dd{% if not x.etablie %} class="sans-position"{% endif %}>{{ x.resume }}{% if x.date %} <span class="meta">({{ x.date }})</span>{% endif %}</dd>
+{% endfor %}
+</dl>
+<p class="meta">Positions datées et sourcées par l'association Repère 2027 (data.gouv.fr, Licence Ouverte 2.0). <a href="{{ base }}comparateur.html">Comparer avec les autres candidats</a>.</p>
+{% endif %}
+
 <h2>Parcours judiciaire et controverses</h2>
 <p class="meta">Classement par niveau. Toute personne non définitivement condamnée est présumée innocente.</p>
 {% set rien = namespace(v=true) %}

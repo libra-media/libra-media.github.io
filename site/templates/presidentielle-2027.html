@@ -7,7 +7,7 @@
 </section>
 <section class="page-corps">
   <p class="chapeau-page">Premier tour le {{ election.premier_tour | date_fr }}, second tour le {{ election.second_tour | date_fr }}. Les candidats ont jusqu'au {{ election.fin_parrainages | date_fr }} pour réunir 500 parrainages d'élus ; le Conseil constitutionnel publiera ensuite la liste officielle. <a href="{{ election.source_dates }}" rel="noopener" target="_blank">Source</a></p>
-<p><a class="bouton" href="sondages.html">Voir les sondages publiés</a></p>
+<p class="boutons"><a class="bouton" href="comparateur.html">Qui propose quoi ? Comparer les candidats</a> <a class="bouton bouton-second" href="sondages.html">Voir les sondages publiés</a></p>
   <p>Chaque fiche suit le même plan : programme et propositions, sources sur la candidature, articles qui citent la personne dans tous les médias suivis, et faits judiciaires classés par niveau. Les candidats sont rangés par ordre alphabétique du nom de famille, sans classement par sondage ni par parti.</p>
 
   <h2>{{ candidats|length }} candidatures déclarées</h2>

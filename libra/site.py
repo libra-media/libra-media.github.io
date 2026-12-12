@@ -7,6 +7,7 @@ import shutil
 import unicodedata
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -61,6 +62,8 @@ def _env():
     env.globals["img"] = lambda cle, l=1200, h=None: _img(images, cle, l, h)
     env.filters["date_fr"] = _date_fr
     env.filters["slug"] = _slug
+    env.filters["domaine"] = lambda u: re.sub(r"^www\.", "", urlparse(u).netloc) or u
+    env.filters["nombre_fr"] = lambda x: f"{x:g}".replace(".", ",") if isinstance(x, (int, float)) else x
     env.globals.update(DEMO=bool(os.environ.get("LIBRA_DEMO")), RUBRIQUES=(charger_yaml("rubriques.yaml") or {}).get("rubriques", {}), NOM_SITE=NOM_SITE, SLOGAN=SLOGAN, SIGNALER=SIGNALER, REGIONS=REGIONS, TYPES_MEDIA=TYPES_MEDIA,
                        CATEGORIES_FAITS=CATEGORIES_FAITS)
     return env
@@ -300,6 +303,8 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
     candidats = []
     from .candidats import PAGE as SOURCE_CANDIDATS, charger as charger_candidats
     liste_candidats, maj_candidats = charger_candidats()
+    from .positions import charger as charger_positions
+    positions = charger_positions()
     for c in liste_candidats:
         mots = c.get("mots_cles") or [c["nom"]]
         cites = [a for a in articles_tries if _cite(a, mots)]
@@ -309,12 +314,17 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
         fiche = {**c, "slug": _slug(c["nom"]), "articles": cites[:150], "nb_articles": len(cites),
                  "nb_medias": len({a["media"] for a in cites}), "faits_par_categorie": faits}
         candidats.append(fiche)
+        fiche["positions"] = (positions or {}).get("par_candidat", {}).get(c["nom"], [])
         html = env.get_template("candidat.html").render(**sous, c=fiche, election=elections.get("election", {}))
         (DOSSIER_SITE / "candidat" / f"{fiche['slug']}.html").write_text(html, encoding="utf-8")
 
     from .sondages import charger as charger_sondages, periode_de_silence
     _silence = periode_de_silence()
-    _sondages = None if _silence else charger_sondages()
+    _sondages = None if _silence else charger_sondages([c["nom"] for c in liste_candidats])
+    if _sondages:  # lien vers la fiche du candidat quand elle existe
+        fiches = {c["nom"]: c["slug"] for c in candidats}
+        for f in _sondages["fourchettes"] + (_sondages["reference"] or {}).get("candidats", []):
+            f["slug"] = fiches.get(f["nom"])
     from .verifications import SOURCES as SOURCES_VERIF, charger as charger_verifications
     verifications = charger_verifications()
     pages = {
@@ -324,6 +334,7 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
                        "nb_sources": len(actifs), "angles_morts": angles_morts, "verifications": verifications[:4]},
         "recherche.html": {},
         "sondages.html": {"s": _sondages, "silence": _silence},
+        "comparateur.html": {"p": positions, "fiches": {c["nom"]: c["slug"] for c in candidats}},
         "presidentielle-2027.html": {"election": elections.get("election", {}), "candidats": candidats,
                                      "maj_candidats": maj_candidats, "source_candidats": SOURCE_CANDIDATS},
         "newsletter.html": {"newsletter_url": reglages.get("newsletter_url") or ""},
