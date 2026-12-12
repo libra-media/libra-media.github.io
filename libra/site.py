@@ -374,6 +374,7 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
                          - datetime.now(ZoneInfo("Europe/Paris")).date()).days
     except (TypeError, ValueError):
         jours_scrutin = None
+    jours_inscription = (datetime(2027, 3, 12).date() - datetime.now(ZoneInfo("Europe/Paris")).date()).days  # date limite officielle
     pages = {
         "angles-morts.html": {"angles_morts": angles_morts},
         "vrai-ou-faux.html": {"verifications": verifications, "sources": SOURCES_VERIF},
@@ -382,6 +383,7 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
         "recherche.html": {},
         "sondages.html": {"s": _sondages, "silence": _silence},
         "partage.html": {"carrousels": carrousels},
+        "voter-2027.html": {"jours_inscription": jours_inscription},
         "comparateur.html": {"p": positions, "fiches": {c["nom"]: c["slug"] for c in candidats}},
         "presidentielle-2027.html": {"election": elections.get("election", {}), "candidats": candidats, "calendrier": charger_calendrier(),
                                      "barometre": barometre, "actu_campagne": actu_campagne, "jours_scrutin": jours_scrutin,
@@ -410,13 +412,16 @@ LIEN_EXTERNE = re.compile(r'<a\b([^>]*?)\bhref="(https?://[^"]+)"([^>]*)>(.*?)</
 def _sans_liens_externes(dossier, site_url):
     """Le lecteur reste sur Libra : tout lien vers un autre site devient une citation en texte
     (titre, média, source restent écrits, avec la même mise en forme). Sont gardés : le petit lien
-    « source » de chaque article (classe « lien-source », nouvel onglet, pour vérifier) et
-    « Signaler une erreur », moyen de contact et de correction du site."""
+    « source » de chaque article (classe « lien-source », nouvel onglet, pour vérifier),
+    les démarches officielles en .gouv.fr (classe « lien-officiel » : s'inscrire, procuration)
+    et « Signaler une erreur », moyen de contact et de correction du site."""
     gardes = tuple(x for x in (SIGNALER, site_url) if x)
 
     def remplacer(m):
         avant, url, apres, texte = m.groups()
-        if url.startswith(gardes) or re.search(r'\bclass="[^"]*\blien-source\b', avant + apres):
+        classes = avant + apres
+        officiel = re.search(r'\bclass="[^"]*\blien-officiel\b', classes) and urlparse(url).netloc.endswith(".gouv.fr")
+        if url.startswith(gardes) or officiel or re.search(r'\bclass="[^"]*\blien-source\b', classes):
             return m.group(0)
         classe = re.search(r'\bclass="([^"]*)"', avant + apres)
         return f'<span class="cite{(" " + classe.group(1)) if classe else ""}">{texte}</span>'

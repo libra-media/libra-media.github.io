@@ -218,6 +218,8 @@ def main():
     assert "2 candidatures" in pres and "Anne Autre" not in pres
     assert "Qui occupe les médias ?" in pres and 'href="candidat/jean-test.html">Jean Test' in pres and "L'actu de la campagne" in pres.replace("&#39;", "'")
     assert "Ses sujets de la semaine" in cand and "Voir les 3 titres" in cand
+    voter = (public / "voter-2027.html").read_text()
+    assert "12 mars 2027" in voter and "8 avril 2027" in voter and 'href="https://www.service-public.gouv.fr/particuliers/vosdroits/R58939"' in voter
     assert "Premier tour de test" in pres and "Ce qui s'est déjà passé (1 étape)" in pres and "Décision sans date" not in pres
     assert pres.index("Premier tour de test") < pres.index("Étape ancienne de test")
     assert "Occitanie" in (public / "newsletter" / "occitanie.html").read_text()
@@ -228,6 +230,9 @@ def main():
     for page in public.rglob("*.html"):
         for balise, url in _re.findall(r'(<a\b[^>]*href="(https?://[^"]+)"[^>]*>)', page.read_text()):
             if url.startswith((SIGNALER, "https://libra-media.github.io/")):
+                continue
+            if 'lien-officiel' in balise:
+                assert ".gouv.fr/" in url, f"lien officiel hors .gouv.fr dans {page.name} : {url}"
                 continue
             assert 'class="lien-source"' in balise and 'target="_blank"' in balise, f"lien externe hors « source » dans {page.name} : {url}"
             nb_articles += 1

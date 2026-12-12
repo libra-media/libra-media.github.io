@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titre %}Voter en 2027 : mode d'emploi{% endblock %}
+{% block description %}Présidentielle 2027 : dates, inscription sur les listes électorales jusqu'au 12 mars 2027, procuration, pièces d'identité acceptées. Les règles officielles, expliquées simplement.{% endblock %}
+{% block contenu %}
+<div class="niveau-entete">
+  <p class="fil"><a href="{{ base }}presidentielle-2027.html">Présidentielle 2027</a></p>
+  <h1>Voter en 2027 : mode d'emploi</h1>
+  <p>Les règles officielles, expliquées simplement. Vérifiées le 12 décembre 2026 sur Service-Public.fr, le site officiel de l'administration française.</p>
+</div>
+<div class="niveau-corps voter">
+  <ol class="etapes-vote">
+    <li class="etape">
+      <p class="etape-date">{% if jours_inscription is not none and jours_inscription >= 0 %}<strong>J-{{ jours_inscription }}</strong> · {% endif %}jusqu'au 12 mars 2027</p>
+      <h2>1. Être inscrit sur les listes électorales</h2>
+      <p>Pour voter à la présidentielle, il faut être inscrit <strong>au plus tard le 12 mars 2027</strong>, en ligne, à la mairie ou par courrier (la mairie doit avoir reçu le courrier à cette date).</p>
+      <p>À 18 ans, l'inscription est automatique si vous avez fait votre recensement citoyen à 16 ans. Sinon, il faut faire la démarche.</p>
+      <p class="encart">La date limite est repoussée au <strong>8 avril 2027</strong> dans certains cas : jeune qui a 18 ans entre le 13 mars et le 17 avril 2027, déménagement pour raison professionnelle (mutation, départ à la retraite, agent public ou militaire), acquisition de la nationalité française, droit de vote récemment recouvré.</p>
+      <p><a class="lien-officiel bouton" href="https://www.service-public.gouv.fr/particuliers/vosdroits/R51788">Vérifier mon inscription et mon bureau de vote</a></p>
+      <p class="meta">Service officiel « Vérifier votre inscription électorale et votre bureau de vote », sur Service-Public.fr. <a class="lien-officiel" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F34240">Toutes les règles d'inscription pour 2027</a></p>
+    </li>
+    <li class="etape">
+      <p class="etape-date">jusqu'au vendredi soir avant chaque tour</p>
+      <h2>2. Absent ? Donner procuration</h2>
+      <p>Vous choisissez librement la personne qui votera à votre place, même si elle vote dans une autre commune. Le jour du vote, elle ne peut détenir qu'<strong>une seule procuration</strong> faite en France.</p>
+      <p>La démarche se fait en ligne sur Maprocuration (connexion avec FranceConnect), puis en passant au commissariat ou à la gendarmerie avec une pièce d'identité. Il faut la date de naissance de la personne choisie, et son numéro d'électeur ou ses nom, prénom et commune de vote.</p>
+      <p>Date limite : <strong>le vendredi précédant chaque tour, à minuit</strong>. Mieux vaut s'y prendre tôt, le temps que la procuration soit enregistrée.</p>
+      <p><a class="lien-officiel bouton" href="https://www.service-public.gouv.fr/particuliers/vosdroits/R58939">Faire ma procuration en ligne</a></p>
+      <p class="meta"><a class="lien-officiel" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1604">Toutes les règles de la procuration</a></p>
+    </li>
+    <li class="etape">
+      <p class="etape-date">dimanche 18 avril et dimanche 2 mai 2027</p>
+      <h2>3. Le jour du vote</h2>
+      <p>Premier tour le <strong>dimanche 18 avril 2027</strong>, second tour le <strong>dimanche 2 mai 2027</strong>. En Guadeloupe, Guyane, Martinique, Polynésie française, à Saint-Barthélemy, Saint-Martin et Saint-Pierre-et-Miquelon, on vote la veille : samedi 17 avril et samedi 1er mai.</p>
+      <p>Pièces d'identité acceptées, en original uniquement (pas de photo ni de copie) :</p>
+      <ul>
+        <li>carte nationale d'identité ou passeport, valides ou périmés depuis moins de 5 ans ;</li>
+        <li>permis de conduire en cours de validité ;</li>
+        <li>carte Vitale avec photo, et d'autres titres listés sur Service-Public.fr.</li>
+      </ul>
+      <p>La carte électorale n'est pas une pièce d'identité. Dans une commune de moins de 1 000 habitants, la pièce d'identité n'est pas obligatoire.</p>
+      <p class="meta"><a class="lien-officiel" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1361">La liste complète des pièces acceptées</a> · <a class="lien-officiel" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1939">L'élection présidentielle expliquée</a></p>
+    </li>
+  </ol>
+  <p class="meta">La veille et le jour de chaque tour, la loi interdit de publier des sondages : Libra n'en affichera aucun pendant ces deux jours. Une règle a changé ou une information vous semble fausse ? <a href="{{ SIGNALER }}?title={{ 'Voter en 2027 : information à corriger' | urlencode }}" rel="noopener" target="_blank">Signalez-le</a>.</p>
+  <p><a class="fleche" href="{{ base }}comparateur.html">Comparer les candidats, thème par thème</a></p>
+</div>
+{% endblock %}

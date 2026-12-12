@@ -650,3 +650,11 @@ h1 { font-weight: 800; letter-spacing: -0.03em; }
   .faf-tableau td { border: 0; padding: 6px 0 6px 12px; border-left: 3px solid var(--jaune); margin: 6px 0; }
   .faf-tableau td::before { content: attr(data-qui); display: block; font-weight: 700; font-style: normal; color: var(--ink); font-size: 0.85rem; }
 }
+
+/* Voter en 2027 */
+.etapes-vote { list-style: none; padding: 0; margin: 0; counter-reset: none; }
+.etape { padding: 22px 0 18px; border-bottom: 1px solid var(--line); max-width: 760px; }
+.etape h2 { margin: 2px 0 10px; }
+.etape-date { margin: 0; font-size: var(--s-petit); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.etape-date strong { background: var(--jaune); color: #111; padding: 1px 8px; border-radius: 6px; }
+.voter .bouton { margin-top: 4px; }
