@@ -410,3 +410,6 @@ main:focus { outline: none; }
 .frise li.majeur strong { font-size: 1.1rem; }
 .frise span { display: block; color: #444; font-size: 0.95rem; }
 .frise-passee summary { cursor: pointer; font-weight: 600; margin: 4px 0 8px; }
+.boite h2 a { color: inherit; text-decoration: none; }
+.boite h2 a:hover { text-decoration: underline; }
+.liens-boite { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; }
