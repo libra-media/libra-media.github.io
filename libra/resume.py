@@ -100,10 +100,11 @@ def corriger_annees(synthese, sujet):
     """Garde-fou : une année écrite après une date (« 12 décembre 2025 ») et absente de toutes les sources,
     alors que ce n'est pas l'année en cours, a été devinée par l'IA : on la retire (« 12 décembre »)."""
     sources = " ".join(a.get("titre", "") + " " + a.get("extrait", "") for a in sujet.get("articles", []))
-    annee = str(datetime.now(ZoneInfo("Europe/Paris")).year)
+    annee = datetime.now(ZoneInfo("Europe/Paris")).year
 
     def remplacer(m):
-        return m.group(0) if m.group(2) == annee or m.group(2) in sources else m.group(1)
+        # Seules les années passées inventées sont retirées : une échéance à venir (12 mars 2027) reste
+        return m.group(0) if int(m.group(2)) >= annee or m.group(2) in sources else m.group(1)
 
     for cle in ("titre", "resume", "essentiel", "divergences"):
         if synthese.get(cle):
@@ -202,6 +203,7 @@ def _complet(synthese):
 
 UNE = 15  # nombre de sujets de tête résumés en priorité
 BUDGET_SECONDES = 12 * 60  # temps maximal passé à attendre les IA à chaque mise à jour
+DUREE_MAX_SECONDES = 25 * 60  # durée totale maximale des résumés (la mise à jour entière est limitée à 50 min)
 
 
 def _surtout_etranger(sujet):
@@ -235,7 +237,7 @@ def resumer(sujets, maximum=60):
     a_faire += [sujets[i] for i in ordre if i >= UNE and "synthese" not in sujets[i]]
     debut, arret = time.time(), False
     for sujet in a_faire:
-        if arret:
+        if arret or time.time() - debut > DUREE_MAX_SECONDES:
             break
         if sujet["nb_medias"] < 2 or appels >= maximum:
             continue
@@ -265,6 +267,9 @@ def resumer(sujets, maximum=60):
         synthese["format"] = FORMAT
         if synthese["resume"]:
             sujet["synthese"] = cache[sujet["id"]] = synthese
+            if appels % 5 == 0:  # sauvegarde régulière : une mise à jour coupée ne perd pas les résumés déjà faits
+                DOSSIER_DATA.mkdir(exist_ok=True)
+                CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=0), encoding="utf-8")
         time.sleep(PAUSE_ENTRE_APPELS)
     # On ne garde en cache que les sujets encore affichés, pour limiter la taille
     ids = {s["id"] for s in sujets}

@@ -62,10 +62,10 @@ INCONNUES : aucune
     from libra.resume import corriger_annees
     from datetime import datetime
     an = datetime.now().year
-    s = corriger_annees({"resume": f"Il a démissionné le 12 décembre {an - 1}. Le procès de mars 2019 est cité.", "faits": [f"Vote le 3 mars {an}"]},
+    s = corriger_annees({"resume": f"Il a démissionné le 12 décembre {an - 1}. Le procès de mars 2019 est cité.", "faits": [f"Vote le 3 mars {an}", f"Inscription avant le 12 mars {an + 1}"]},
                         {"articles": [A("X", "Procès de 2019 : rappel")]})
     assert s["resume"] == "Il a démissionné le 12 décembre. Le procès de mars 2019 est cité.", s["resume"]
-    assert s["faits"] == [f"Vote le 3 mars {an}"]
+    assert s["faits"] == [f"Vote le 3 mars {an}", f"Inscription avant le 12 mars {an + 1}"], "une année à venir reste"
 
     # Format : un sujet déjà demandé au nouveau format n'est pas redemandé, même si l'IA a omis une partie
     from libra.resume import FORMAT

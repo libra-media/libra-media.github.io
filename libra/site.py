@@ -376,7 +376,8 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
         fiche = {**c, "slug": _slug(c["nom"]), "articles": cites[:150], "nb_articles": len(cites),
                  "nb_medias": len({a["media"] for a in cites}), "faits_par_categorie": faits,
                  "sujets": ses_sujets[:6], "familles": familles.most_common(),
-                 "verifications": [v for v in verifications if _cite({"titre": v["titre"]}, mots)][:6]}
+                 "toutes_verifications": [v for v in verifications if _cite({"titre": v["titre"]}, mots)]}
+        fiche["verifications"] = fiche["toutes_verifications"][:6]
         candidats.append(fiche)
         fiche["positions"] = (positions or {}).get("par_candidat", {}).get(c["nom"], [])
         html = env.get_template("candidat.html").render(**sous, c=fiche, election=elections.get("election", {}))
@@ -395,9 +396,9 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
                        key=lambda b: -b["n"])
     actu_campagne = sorted(campagne.values(), key=lambda x: -x["sujet"]["nb_medias"])[:9]
     # Vrai ou faux de la campagne : vérifications qui citent un candidat ou parlent de la présidentielle
-    cites_cand = {v["lien"]: [c["nom"] for c in candidats if v in c["verifications"]] for v in verifications}
+    cites_cand = {v["lien"]: [c["nom"] for c in candidats if v in c["toutes_verifications"]] for v in verifications}
     verifs_2027 = [{**v, "candidats": cites_cand.get(v["lien"], [])} for v in verifications
-                   if cites_cand.get(v["lien"]) or re.search(r"pr[ée]sidentielle|2027|candidat", v["titre"], re.I)]
+                   if cites_cand.get(v["lien"]) or re.search(r"pr[ée]sidentielle|\b2027\b", v["titre"], re.I)]
     # Compte à rebours jusqu'au premier tour (date officielle de config/elections.yaml)
     try:
         jours_scrutin = (datetime.fromisoformat(str((elections.get("election") or {}).get("premier_tour"))).date()

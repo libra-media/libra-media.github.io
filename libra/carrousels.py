@@ -132,7 +132,7 @@ def _images_sujet(sujet, site_url):
     for p, couleur in parts:
         if p:
             w = largeur * p / somme
-            d.rounded_rectangle((x, y, x + w - 6, y + 18), radius=9, fill=couleur)
+            d.rounded_rectangle((x, y, x + max(w - 6, 4), y + 18), radius=9, fill=couleur)
             x += w
     legende = f"{sujet.get('nb_nationaux', 0)} nationaux · {sujet.get('nb_regionaux', 0)} régionaux · {sujet.get('nb_internationaux', 0)} étrangers"
     d.text((MARGE, y + 40), legende, font=_police("normal", 32), fill=(200, 200, 200))
@@ -255,7 +255,7 @@ def images_partage(sujets, dossier_site):
             for p, couleur in parts:
                 if p:
                     w = (PARTAGE_L - 2 * m - 260) * p / total
-                    d.rounded_rectangle((x, yb, x + w - 6, yb + 14), radius=7, fill=couleur)
+                    d.rounded_rectangle((x, yb, x + max(w - 6, 4), yb + 14), radius=7, fill=couleur)
                     x += w
             d.text((m, PARTAGE_H - 100), "Libra", font=_police("gras", 46), fill=BLANC)
             d.text((m + d.textlength("Libra", font=_police("gras", 46)), PARTAGE_H - 100), ".", font=_police("gras", 46), fill=(200, 30, 45))
