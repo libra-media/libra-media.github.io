@@ -199,7 +199,14 @@ def generer(prompt, systeme="Tu es un rédacteur neutre et factuel.", max_tokens
             erreurs.append(f"{f['nom']} : erreur {r.status_code} {r.text[:200]}")
             continue
 
-        texte = (r.json().get("choices") or [{}])[0].get("message", {}).get("content") or ""
+        try:
+            texte = (r.json().get("choices") or [{}])[0].get("message", {}).get("content") or ""
+        except (ValueError, AttributeError, IndexError, TypeError):
+            # Réponse illisible (vide, page HTML, format inattendu) : ce fournisseur passe la main
+            _en_pause_jusqua[f["nom"]] = time.time() + PAUSE_PANNE
+            print(f"[relais] {f['nom']} : réponse illisible, mis en pause")
+            erreurs.append(f"{f['nom']} : réponse illisible")
+            continue
         if not texte.strip():
             if suivants and not os.getenv(f["modele"]):
                 _modeles_auto[f["nom"]] = suivants.pop(0)

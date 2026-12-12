@@ -45,6 +45,7 @@ jobs:
           python -m tests.test_sondages
           python -m tests.test_rubriques
           python -m tests.test_resume
+          python -m tests.test_relais
 
       # Les articles collectés ne sont plus enregistrés dans le dépôt (dont l'historique garde tout) :
       # ils vivent dans le cache de GitHub Actions, d'une mise à jour à l'autre, et sont effacés après 30 jours.

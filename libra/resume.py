@@ -179,6 +179,9 @@ def resumer(sujets, maximum=60):
         except AucunFournisseurDisponible as e:
             print(f"[résumé] arrêt : {e}")
             break
+        except Exception as e:  # une panne imprévue d'un fournisseur ne doit jamais bloquer la mise à jour du site
+            print(f"[résumé] arrêt sur erreur imprévue ({e.__class__.__name__}: {str(e)[:120]})")
+            break
         appels += 1
         synthese = verifier_faits(_analyser(texte), sujet)
         synthese["format"] = FORMAT
