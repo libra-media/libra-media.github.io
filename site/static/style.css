@@ -627,3 +627,26 @@ h1 { font-weight: 800; letter-spacing: -0.03em; }
 .mini-barometre a { font-weight: 600; text-decoration: none; }
 .mini-barometre span { color: var(--muted); font-size: 0.85rem; }
 .j-moins { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 12px; border-radius: 8px; background: var(--jaune); color: #111; font-size: 0.5em; letter-spacing: 0; }
+
+/* Face-à-face entre deux candidats */
+.face-a-face { margin-bottom: 36px; }
+.faf-choix { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin: 10px 0 14px; }
+.faf-choix label { display: grid; gap: 4px; font-size: var(--s-petit); font-weight: 600; flex: 1 1 200px; }
+.faf-choix select { font: inherit; font-size: 1rem; padding: 10px 12px; border: 1.5px solid var(--ink); border-radius: 10px; background: #fff; min-height: 44px; }
+.faf-vs { align-self: center; font-weight: 800; padding: 0 4px; background: var(--jaune); border-radius: 6px; }
+.faf-tableau { overflow-x: auto; }
+.faf-tableau table { width: 100%; border-collapse: collapse; min-width: 520px; }
+.faf-tableau th, .faf-tableau td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.faf-tableau thead th { font-size: 1rem; border-bottom: 3px solid var(--ink); }
+.faf-tableau tbody th { width: 22%; font-size: 0.9rem; }
+.faf-tableau td small { display: block; margin-top: 4px; color: var(--muted); font-size: 0.8rem; }
+.faf-vide { color: var(--muted); font-style: italic; }
+@media (max-width: 600px) {
+  .faf-tableau table { min-width: 0; }
+  .faf-tableau thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .faf-tableau tr, .faf-tableau th, .faf-tableau td { display: block; width: auto; }
+  .faf-tableau tbody tr { border-bottom: 3px solid var(--ink); padding: 6px 0 10px; }
+  .faf-tableau tbody th { width: auto; border: 0; padding: 8px 0 4px; font-size: 1rem; }
+  .faf-tableau td { border: 0; padding: 6px 0 6px 12px; border-left: 3px solid var(--jaune); margin: 6px 0; }
+  .faf-tableau td::before { content: attr(data-qui); display: block; font-weight: 700; font-style: normal; color: var(--ink); font-size: 0.85rem; }
+}

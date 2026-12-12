@@ -58,6 +58,8 @@ def assembler(lignes):
         t["positions"].sort(key=lambda p: _famille(p["candidat"]))
         t["nb_etablies"] = sum(p["etablie"] for p in t["positions"])
     candidats = sorted(par_candidat, key=_famille)
+    # Face-à-face : {candidat: {thème: [résumé, position établie, date]}} pour le comparateur côte à côte
+    faf = {nom: {p["theme"]: [p["resume"], p["etablie"], p["date"]] for p in ps} for nom, ps in par_candidat.items()}
     print(f"[positions] {len(themes)} thèmes, {len(candidats)} candidats")
-    return {"themes": list(themes.values()), "par_candidat": par_candidat, "candidats": candidats,
+    return {"themes": list(themes.values()), "par_candidat": par_candidat, "candidats": candidats, "faf": faf,
             "source": PAGE}

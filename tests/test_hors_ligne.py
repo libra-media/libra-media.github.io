@@ -237,6 +237,7 @@ def main():
     assert "notice n° 10324" in sond and "Second tour : les duels testés" in sond and "Jean-Luc Mélenchon" in sond
     assert "javascript:" not in sond.lower(), "lien piégé publié dans les sondages"
     comp = (public / "comparateur.html").read_text()
+    assert "Face-à-face" in comp and 'id="faf-donnees"' in comp and "Quotas annuels votés au Parlement" in comp.split('id="faf-donnees"')[1]
     assert "Retour à 62 ans" in comp and "Aucune position publiée" in comp and "sans-position" in comp
     assert ">x.test</span>" in comp and 'href="https://x.test' not in comp and "javascript:" not in comp.lower(), "source citée sans lien, aucun lien piégé"
     assert 'href="candidat/jean-test.html"' in comp and "1 candidat sur 2 a une position" in comp
