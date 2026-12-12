@@ -174,6 +174,12 @@ def main():
     justice = [p for p in sujets if "La peine dans cette affaire" in p.read_text()]
     assert justice, "le sujet meurtre doit afficher le comparatif des peines"
     assert all("À lire ensuite" in p.read_text() for p in sujets), "chaque sujet doit proposer la suite (pas de page sans issue)"
+    avec_image = [p.read_text() for p in sujets if 'twitter:card" content="summary_large_image' in p.read_text()]
+    if list((public / "partage").glob("*.jpg")):
+        assert avec_image and 'og:image" content="https://libra-media.github.io/partage/' in avec_image[0]
+        from PIL import Image
+        assert Image.open(next((public / "partage").glob("*.jpg"))).size == (1200, 630)
+    assert '"@type": "NewsArticle"' in sujets[0].read_text() and '"@type": "WebSite"' in index
     sans_resume = [p.read_text() for p in sujets if "En bref" in p.read_text()]
     assert sans_resume and all("titre le plus représentatif" in t for t in sans_resume), "un sujet sans résumé IA doit avoir son « En bref »"
     avec_faits = [p.read_text() for p in sujets if "présente son texte de réforme des retraites (Journal A, Journal B)" in p.read_text()]

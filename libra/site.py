@@ -322,10 +322,18 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
                                                         regionaux=sujets_r[:8])
         (DOSSIER_SITE / "newsletter" / f"{slug}.html").write_text(lettre, encoding="utf-8")
 
+    # Image de partage (réseaux sociaux) pour les grands sujets : la une d'abord, puis les plus couverts
+    from .carrousels import images_partage
+    ordre_partage = list({s["id"]: s for s in nationaux + sorted(a_rendre.values(), key=lambda x: -x["nb_medias"])
+                          if s["id"] in a_rendre}.values())
+    for sid, chemin in images_partage(ordre_partage, DOSSIER_SITE).items():
+        a_rendre[sid]["image_partage"] = chemin
     # Pas de page sans issue : chaque sujet propose les suivants (même rubrique d'abord, puis la une)
     par_couverture = sorted(a_rendre.values(), key=lambda x: -x["nb_medias"])
     une_ids = [x["id"] for x in nationaux[:10]]
     for s in a_rendre.values():
+        dates = [a["date"] for a in s.get("articles", []) if a.get("date")]
+        s["debut"] = min(dates) if dates else s.get("date")
         if not s.get("synthese"):
             s["en_bref"] = _en_bref(s)
         meme = [x for x in par_couverture if x["rubrique"] == s["rubrique"] and x["id"] != s["id"]]
@@ -386,6 +394,10 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
                          "nb_medias": c["nb_medias"], "familles": c["familles"]} for c in candidats if c["nb_articles"]),
                        key=lambda b: -b["n"])
     actu_campagne = sorted(campagne.values(), key=lambda x: -x["sujet"]["nb_medias"])[:9]
+    # Vrai ou faux de la campagne : vérifications qui citent un candidat ou parlent de la présidentielle
+    cites_cand = {v["lien"]: [c["nom"] for c in candidats if v in c["verifications"]] for v in verifications}
+    verifs_2027 = [{**v, "candidats": cites_cand.get(v["lien"], [])} for v in verifications
+                   if cites_cand.get(v["lien"]) or re.search(r"pr[ée]sidentielle|2027|candidat", v["titre"], re.I)]
     # Compte à rebours jusqu'au premier tour (date officielle de config/elections.yaml)
     try:
         jours_scrutin = (datetime.fromisoformat(str((elections.get("election") or {}).get("premier_tour"))).date()
@@ -395,7 +407,7 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
     jours_inscription = (datetime(2027, 3, 12).date() - datetime.now(ZoneInfo("Europe/Paris")).date()).days  # date limite officielle
     pages = {
         "angles-morts.html": {"angles_morts": angles_morts},
-        "vrai-ou-faux.html": {"verifications": verifications, "sources": SOURCES_VERIF},
+        "vrai-ou-faux.html": {"verifications": verifications, "sources": SOURCES_VERIF, "verifs_2027": verifs_2027},
         "index.html": {"barometre": barometre[:5], "jours_scrutin": jours_scrutin, "rubriques": rubriques, "nationaux": nationaux, "par_rubrique": par_rubrique, "regions": resume_regions, "nb_articles": len(articles),
                        "nb_sources": len(actifs), "angles_morts": angles_morts, "verifications": verifications[:4]},
         "recherche.html": {},

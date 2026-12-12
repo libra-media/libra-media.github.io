@@ -222,3 +222,48 @@ def generer(sujets, dossier_site, site_url=""):
                          "texte": _texte(s, site_url), "nb_medias": s["nb_medias"]})
     print(f"[carrousels] {len(resultat)} carrousels, {sum(len(r['images']) for r in resultat)} images")
     return resultat
+
+
+# ---------------------------------------------------------------- image de partage (réseaux sociaux)
+PARTAGE_L, PARTAGE_H = 1200, 630
+NB_IMAGES_PARTAGE = 60
+
+
+def images_partage(sujets, dossier_site):
+    """Une image 1200 × 630 par grand sujet, affichée quand un lien Libra est partagé (WhatsApp, X…).
+    Renvoie {id du sujet: chemin de l'image dans le site}. Rien n'est produit sans Pillow ni police."""
+    dossier = Path(dossier_site) / "partage"
+    shutil.rmtree(dossier, ignore_errors=True)
+    try:
+        from PIL import Image, ImageDraw
+        _police("gras", 20)
+    except Exception as e:
+        print(f"[partage] images non générées ({e.__class__.__name__}: {e})")
+        return {}
+    dossier.mkdir(parents=True, exist_ok=True)
+    chemins = {}
+    for s in sujets[:NB_IMAGES_PARTAGE]:
+        try:
+            syn = s.get("synthese") or {}
+            image = Image.new("RGB", (PARTAGE_L, PARTAGE_H), NOIR)
+            d = ImageDraw.Draw(image)
+            m = 70
+            y = _etiquette(d, (m, 60), f"{s['nb_medias']} MÉDIAS EN PARLENT", JAUNE, NOIR) + 34
+            _bloc(d, (m, y), syn.get("titre") or s["titre"], "gras", 64, BLANC, PARTAGE_L - 2 * m, 4, interligne=1.15, taille_min=40)
+            parts = [(s.get("nb_nationaux", 0), COUV["nat"]), (s.get("nb_regionaux", 0), COUV["reg"]), (s.get("nb_internationaux", 0), COUV["int"])]
+            total, x, yb = sum(p for p, _ in parts) or 1, m, PARTAGE_H - 140
+            for p, couleur in parts:
+                if p:
+                    w = (PARTAGE_L - 2 * m - 260) * p / total
+                    d.rounded_rectangle((x, yb, x + w - 6, yb + 14), radius=7, fill=couleur)
+                    x += w
+            d.text((m, PARTAGE_H - 100), "Libra", font=_police("gras", 46), fill=BLANC)
+            d.text((m + d.textlength("Libra", font=_police("gras", 46)), PARTAGE_H - 100), ".", font=_police("gras", 46), fill=(200, 30, 45))
+            texte = "Comment chaque média en parle →"
+            d.text((PARTAGE_L - m - d.textlength(texte, font=_police("gras", 30)), PARTAGE_H - 92), texte, font=_police("gras", 30), fill=JAUNE)
+            image.save(dossier / f"{s['id']}.jpg", "JPEG", quality=82, optimize=True)
+            chemins[s["id"]] = f"partage/{s['id']}.jpg"
+        except Exception as e:  # une image ratée ne bloque jamais le site
+            print(f"[partage] sujet {s.get('id')} ignoré ({e.__class__.__name__})")
+    print(f"[partage] {len(chemins)} images de partage")
+    return chemins

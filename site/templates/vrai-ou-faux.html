@@ -4,6 +4,16 @@
 {% block contenu %}
 <h1>Vrai ou faux</h1>
 <p>Les dernières vérifications de faits publiées par les rédactions spécialisées : rumeurs, chiffres contestés, images détournées. Chaque vérification s'ouvre chez la rédaction qui l'a publiée, dans un nouvel onglet. Sources suivies : {% for s in sources %}{{ s.nom }}{{ ", " if not loop.last else "." }}{% endfor %}</p>
+{% if verifs_2027 %}
+<section class="vof-2027" aria-labelledby="titre-vof-2027">
+  <h2 class="titre-section" id="titre-vof-2027">Présidentielle 2027</h2>
+  <p class="meta">Les vérifications qui concernent la campagne et les candidats. <a href="{{ base }}presidentielle-2027.html">Toute la présidentielle</a></p>
+  <ul class="articles articles-sujet">
+  {% for v in verifs_2027 %}<li><span class="media">{{ v.source }}</span> <span class="titre-article">{{ v.titre }}</span> {% if v.candidats %}<span class="lieu">{% for n in v.candidats %}<a href="{{ base }}candidat/{{ n | slug }}.html">{{ n }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</span> {% endif %}<a class="lien-source" href="{{ v.lien }}" rel="noopener" target="_blank">source<span class="nouvel-onglet"><span class="lecteur-ecran"> de « {{ v.titre }} » chez {{ v.source }} (nouvel onglet)</span></span></a> <time>{{ v.date | date_fr }}</time></li>{% endfor %}
+  </ul>
+</section>
+<h2 class="titre-section">Toutes les vérifications</h2>
+{% endif %}
 <ul class="articles articles-sujet">
 {% for v in verifications %}<li><span class="media">{{ v.source }}</span> <span class="titre-article">{{ v.titre }}</span> <a class="lien-source" href="{{ v.lien }}" rel="noopener" target="_blank">source<span class="nouvel-onglet"><span class="lecteur-ecran"> de « {{ v.titre }} » chez {{ v.media if v.media is defined else v.source }} (nouvel onglet)</span></span></a> <time>{{ v.date | date_fr }}</time></li>
 {% else %}<li class="vide">Aucune vérification récente n'a pu être lue pour le moment.</li>{% endfor %}

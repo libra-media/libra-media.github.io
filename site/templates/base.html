@@ -9,11 +9,12 @@
 <meta name="description" content="{% block description %}{{ SLOGAN }}{% endblock %}">
 <meta property="og:site_name" content="{{ NOM_SITE }}">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
 <meta property="og:title" content="{{ self.titre() }}">
 <meta property="og:description" content="{{ self.description() }}">
-{% if SITE_URL %}<meta property="og:image" content="{{ SITE_URL }}static/icone-512.png">{% endif %}
-<meta name="twitter:card" content="summary">
+{% if SITE_URL %}<meta property="og:image" content="{% block og_image %}{{ SITE_URL }}static/icone-512.png{% endblock %}">{% endif %}
+<meta name="twitter:card" content="{% block twitter_card %}summary{% endblock %}">
+{% block donnees_structurees %}{% endblock %}
 <link rel="icon" href="{{ base }}static/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ base }}static/icone-180.png">
 <link rel="manifest" href="{{ base }}static/manifest.webmanifest">

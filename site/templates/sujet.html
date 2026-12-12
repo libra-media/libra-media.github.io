@@ -1,6 +1,20 @@
 {% extends "base.html" %}
 {% block titre %}{{ s.synthese.titre if s.synthese and s.synthese.titre else s.titre }}{% endblock %}
 {% block description %}{{ (s.synthese.resume if s.synthese and s.synthese.resume else s.titre) | striptags | truncate(200) }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{{ SITE_URL }}{{ s.image_partage or "static/icone-512.png" }}{% endblock %}
+{% block twitter_card %}{{ "summary_large_image" if s.image_partage else "summary" }}{% endblock %}
+{% block donnees_structurees %}{% if SITE_URL %}<script type="application/ld+json">{{ {
+  "@context": "https://schema.org", "@type": "NewsArticle",
+  "headline": (s.synthese.titre if s.synthese and s.synthese.titre else s.titre)[:110],
+  "description": (s.synthese.resume if s.synthese and s.synthese.resume else s.titre)[:300],
+  "datePublished": s.debut or s.date, "dateModified": s.date,
+  "mainEntityOfPage": SITE_URL ~ "sujet/" ~ s.id ~ ".html",
+  "image": [SITE_URL ~ (s.image_partage if s.image_partage else "static/icone-512.png")],
+  "author": {"@type": "Organization", "name": NOM_SITE, "url": SITE_URL},
+  "publisher": {"@type": "Organization", "name": NOM_SITE, "logo": {"@type": "ImageObject", "url": SITE_URL ~ "static/icone-512.png"}},
+  "inLanguage": "fr-FR"
+} | tojson }}</script>{% endif %}{% endblock %}
 {% block contenu %}
 <article class="sujet">
   <p class="fil"><a href="{{ base }}index.html">À la une</a>{% if s.region %} · <a href="{{ base }}region/{{ REGIONS[s.region][1] }}.html">{{ REGIONS[s.region][0] }}</a>{% endif %}</p>

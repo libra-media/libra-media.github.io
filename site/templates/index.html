@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 {% block titre %}À la une{% endblock %}
+{% block donnees_structurees %}{% if SITE_URL %}<script type="application/ld+json">{{ {
+  "@context": "https://schema.org", "@type": "WebSite", "name": NOM_SITE, "url": SITE_URL, "inLanguage": "fr-FR",
+  "potentialAction": {"@type": "SearchAction", "target": SITE_URL ~ "recherche.html?q={search_term_string}", "query-input": "required name=search_term_string"}
+} | tojson }}</script>{% endif %}{% endblock %}
 {% block contenu %}
 <div class="accueil">
 <div class="flux">
