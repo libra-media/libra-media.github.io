@@ -453,3 +453,6 @@ main:focus { outline: none; }
 .resume-carte { font-size: 0.92rem; color: #444; margin: 4px 0 6px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 /* Marges latérales : les classes .meta, .articles, .vide (margin: 0) ne doivent pas les annuler hors des conteneurs de page */
 main > [class]:is(p, ul, table) { margin-left: var(--marge); margin-right: var(--marge); }
+.villes-rapides { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.villes-rapides button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.95rem; cursor: pointer; }
+.villes-rapides button:hover { background: var(--line); }

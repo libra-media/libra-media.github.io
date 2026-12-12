@@ -103,6 +103,16 @@
       var b = e.target.closest("button[data-i]");
       if (b) choisir(communes[+b.dataset.i]);
     });
+    // Accès rapide : grandes villes en un geste (la liste des communes est rangée par population)
+    var rapides = document.querySelector(".villes-rapides");
+    if (rapides) rapides.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-ville]");
+      if (!b) return;
+      chargerCommunes().then(function (cs) {
+        var c = cs.filter(function (x) { return x[0] === b.dataset.ville; })[0];
+        if (c) choisir(c);
+      }).catch(function () { liste.innerHTML = "<li><em>Liste des communes momentanément indisponible.</em></li>"; });
+    });
     document.getElementById("me-localiser").addEventListener("click", function () {
       if (!navigator.geolocation) { alert("La localisation n'est pas disponible sur cet appareil."); return; }
       navigator.geolocation.getCurrentPosition(function (pos) {
@@ -134,7 +144,7 @@
     return Object.keys(g).sort(function (x, y) { return g[y].length - g[x].length; }).map(function (c) {
       return '<details class="depli"><summary><span class="depli-nom">' + esc(c) + '</span><span class="depli-nb">' + g[c].length +
         " article" + (g[c].length > 1 ? "s" : "") + '</span><span class="depli-apercu">' + esc(g[c][0][0]) + "</span></summary>" +
-        '<ul class="articles">' + g[c].slice(0, 40).map(ligneArticle).join("") + "</ul></details>";
+        '<ul class="articles articles-sujet">' + g[c].slice(0, 40).map(ligneArticle).join("") + "</ul></details>";
     }).join("");
   }
   function afficherDep(code, zone, titre) {
@@ -174,7 +184,7 @@
             if (norm(a[4]) === norm(v.nom)) ici.push(a);
             else if (a[6] != null && v.lat != null && distance(v.lat, v.lon, a[6], a[7]) <= 15) proche.push(a);
           });
-          function bloc(t, l) { return l.length ? "<h3>" + t + ' <span class="meta">' + l.length + '</span></h3><ul class="articles">' + l.slice(0, 50).map(ligneArticle).join("") + "</ul>" : ""; }
+          function bloc(t, l) { return l.length ? "<h3>" + t + ' <span class="meta">' + l.length + '</span></h3><ul class="articles articles-sujet">' + l.slice(0, 50).map(ligneArticle).join("") + "</ul>" : ""; }
           zone.innerHTML = bloc("À " + esc(v.nom), ici) + bloc("À moins de 15 km", proche) ||
             '<p class="vide">Aucun article ne cite votre commune cette semaine. Essayez le niveau départemental.</p>';
         }).catch(function () { zone.innerHTML = '<p class="vide">Aucun article ne cite votre commune cette semaine.</p>'; });

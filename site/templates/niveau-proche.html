@@ -11,6 +11,7 @@
       <ul id="suggestions" class="suggestions"></ul>
     </div>
     <p class="petit">Votre ville reste sur votre appareil, rien n'est envoyé.</p>
+    <div class="villes-rapides" aria-label="Accès rapide"><span class="petit">Accès rapide :</span>{% for v in ["Paris", "Marseille", "Lyon", "Toulouse", "Nice", "Nantes", "Montpellier", "Strasbourg", "Bordeaux", "Lille", "Rennes"] %} <button type="button" data-ville="{{ v }}">{{ v }}</button>{% endfor %}</div>
   </div>
   <p class="ville-choisie" id="ville-choisie" hidden>Autour de <strong id="nom-ville"></strong>. <button type="button" id="changer-ville" class="lien">Changer</button> <button type="button" id="oublier-ville" class="lien">Oublier</button></p>
   {% if niveau == 'departemental' %}
