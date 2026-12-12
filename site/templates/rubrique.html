@@ -5,7 +5,7 @@
   <img src="{{ img(cle, 1600, 600) }}" alt="{{ IMAGES[cle].alt if cle in IMAGES else '' }}" width="1600" height="600">
   <h1>{{ rubrique.nom }}</h1>
 </section>
-<section class="page-corps">
+<section class="page-corps page-rubrique">
   {% for s in sujets %}{% with avec_resume = true %}{% include "_sujet_carte.html" %}{% endwith %}{% else %}<p class="vide">Pas de sujet dans cette rubrique pour le moment.</p>{% endfor %}
 </section>
 {% endblock %}

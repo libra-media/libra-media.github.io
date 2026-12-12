@@ -456,3 +456,7 @@ main > [class]:is(p, ul, table) { margin-left: var(--marge); margin-right: var(-
 .villes-rapides { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 .villes-rapides button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.95rem; cursor: pointer; }
 .villes-rapides button:hover { background: var(--line); }
+/* Page d'une rubrique : inutile de répéter son nom sur chaque carte */
+.page-rubrique .etiquette .nom-r { display: none; }
+.page-rubrique .etiquette:not(:has(.angle)) { display: none; }
+.page-rubrique .etiquette .angle::before { content: none; }
