@@ -27,6 +27,15 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # Garde-fou : si un changement du code casse la génération, on s'arrête ici et le site
+      # en ligne garde sa dernière bonne version. Les tests tournent sur une copie du dépôt,
+      # pour ne jamais toucher aux données collectées.
+      - name: Tests hors ligne
+        run: |
+          cp -r . "$RUNNER_TEMP/essai" && cd "$RUNNER_TEMP/essai"
+          python -m tests.test_hors_ligne
+          python -m tests.test_fusion
+
       # Les articles collectés ne sont plus enregistrés dans le dépôt (dont l'historique garde tout) :
       # ils vivent dans le cache de GitHub Actions, d'une mise à jour à l'autre, et sont effacés après 30 jours.
       - name: Reprise des données de la mise à jour précédente
