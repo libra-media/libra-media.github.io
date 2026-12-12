@@ -275,14 +275,24 @@
     });
     // Fondu à droite seulement si la barre déborde vraiment (sinon le dernier lien serait estompé pour rien)
     function deborde() {
-      document.querySelectorAll(".liens, .bandeau").forEach(function (b) {
+      document.querySelectorAll(".liens, .raccourcis").forEach(function (b) {
         var fin = b.scrollLeft + b.clientWidth >= b.scrollWidth - 4;
         b.classList.toggle("deborde", b.scrollWidth > b.clientWidth + 4 && !fin);
       });
     }
     deborde();
     window.addEventListener("resize", deborde);
-    document.querySelectorAll(".liens, .bandeau").forEach(function (b) { b.addEventListener("scroll", deborde, { passive: true }); });
+    document.querySelectorAll(".liens, .raccourcis").forEach(function (b) { b.addEventListener("scroll", deborde, { passive: true }); });
+    // Menu des rubriques : sur une page de rubrique, il affiche son nom ; il se ferme à côté ou avec Échap
+    var menuR = document.querySelector(".menu-rubriques");
+    if (menuR) {
+      var courante = menuR.querySelector('.panneau-rubriques a[aria-current="page"]');
+      if (courante) { menuR.classList.add("actif"); menuR.querySelector(".libelle-rubrique").textContent = courante.textContent; }
+      document.addEventListener("click", function (e) { if (menuR.open && !menuR.contains(e.target)) menuR.open = false; });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && menuR.open) { menuR.open = false; menuR.querySelector("summary").focus(); }
+      });
+    }
     // Le volet « Plus » se referme quand on touche ailleurs
     var plus = document.querySelector(".onglet-plus");
     // (un toucher sur le voile sombre arrive sur l'élément <details> lui-même)

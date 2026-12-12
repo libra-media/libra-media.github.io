@@ -45,9 +45,11 @@ button { font: inherit; cursor: pointer; }
 .menu-regions div a { color: var(--ink); }
 .recherche { margin-left: auto; flex: 0 1 340px; }
 .recherche input { width: 100%; padding: 10px 14px; font: inherit; font-size: 0.95rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
-.bandeau { display: flex; gap: 4px; padding: 8px var(--marge); background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; position: sticky; top: 0; z-index: 10; }
-.bandeau::-webkit-scrollbar { display: none; }
-.bandeau a { flex-shrink: 0; padding: 6px 12px; border-radius: 999px; text-decoration: none; font-size: 0.9rem; font-weight: 500; color: var(--ink); }
+.bandeau { display: flex; align-items: center; gap: 4px; padding: 8px var(--marge); background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+/* Seuls les raccourcis défilent : le menu des rubriques reste hors de la zone qui défile, sinon il serait rogné */
+.raccourcis { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
+.raccourcis::-webkit-scrollbar { display: none; }
+.bandeau a, .menu-rubriques summary { flex-shrink: 0; padding: 6px 12px; border-radius: 999px; text-decoration: none; font-size: 0.9rem; font-weight: 500; color: var(--ink); }
 .bandeau a:hover { background: var(--surface); }
 .demo { background: var(--accent); text-align: center; padding: 6px; font-size: var(--s-petit); }
 @media (max-width: 900px) {
@@ -57,7 +59,7 @@ button { font: inherit; cursor: pointer; }
   .recherche { flex: 1 1 160px; }
   .menu-regions div { position: fixed; left: 8px; right: 8px; top: 110px; width: auto; grid-template-columns: 1fr 1fr; }
   /* Barres qui défilent : fondu à droite pour montrer qu'il y a une suite */
-  .liens.deborde, .bandeau.deborde { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); padding-right: 28px; }
+  .liens.deborde, .raccourcis.deborde { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); padding-right: 28px; }
 }
 @media (max-width: 600px) {
   .recherche input { padding: 9px 10px; font-size: 0.88rem; }
@@ -463,3 +465,20 @@ main > [class]:is(p, ul, table) { margin-left: var(--marge); margin-right: var(-
 .page-rubrique .etiquette .nom-r { display: none; }
 .page-rubrique .etiquette:not(:has(.angle)) { display: none; }
 .page-rubrique .etiquette .angle::before { content: none; }
+
+/* Menu déroulant des rubriques (bandeau du haut) */
+.menu-rubriques { flex-shrink: 0; }
+.menu-rubriques summary { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px 6px 12px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; color: var(--ink); cursor: pointer; list-style: none; background: var(--surface); white-space: nowrap; }
+.menu-rubriques summary::-webkit-details-marker { display: none; }
+.menu-rubriques summary:hover { background: var(--line); }
+.menu-rubriques summary svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.menu-rubriques[open] summary svg { transform: rotate(180deg); }
+.menu-rubriques.actif summary { background: var(--ink); color: #fff; }
+.panneau-rubriques { position: absolute; top: calc(100% + 6px); left: var(--marge); width: min(560px, calc(100vw - 2 * var(--marge))); display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 2px;
+  background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.16); padding: 8px; }
+.bandeau .panneau-rubriques a { padding: 11px 12px; border-radius: 8px; font-weight: 600; font-size: 0.95rem; }
+.bandeau .panneau-rubriques a:hover { background: var(--surface); }
+.bandeau .panneau-rubriques a[aria-current="page"] { background: var(--surface); color: var(--r); text-decoration: underline; text-underline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .menu-rubriques summary svg { transition: none; } }
+/* Mobile : « À la une » est déjà dans la barre du bas, la bande du haut garde la place pour les raccourcis */
+@media (max-width: 700px) { .bandeau .a-la-une { display: none; } }

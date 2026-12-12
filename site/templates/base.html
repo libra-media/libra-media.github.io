@@ -38,12 +38,21 @@
     <input type="search" name="q" placeholder="Une ville, un sujet, un nom" aria-label="Rechercher">
   </form>
 </header>
-<nav class="bandeau" aria-label="Rubriques">
-  <a href="{{ base }}index.html">À la une</a>
-  {% for cle, r in RUBRIQUES.items() %}<a class="r-{{ cle }}" href="{{ base }}rubrique/{{ cle }}.html">{{ r.nom }}</a>{% endfor %}
-  <a href="{{ base }}angles-morts.html">Angles morts</a>
-  <a href="{{ base }}vrai-ou-faux.html">Vrai ou faux</a>
-  <a href="{{ base }}peines.html">Peines comparées</a>
+<nav class="bandeau" aria-label="Sections">
+  <a class="a-la-une" href="{{ base }}index.html">À la une</a>
+  <details class="menu-rubriques">
+    <summary><span class="libelle-rubrique">Rubriques</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <div class="panneau-rubriques">
+      {% for cle, r in RUBRIQUES.items() %}<a class="r-{{ cle }}" href="{{ base }}rubrique/{{ cle }}.html">{{ r.nom }}</a>{% endfor %}
+    </div>
+  </details>
+  <div class="raccourcis">
+    <a href="{{ base }}vrai-ou-faux.html">Vrai ou faux</a>
+    <a href="{{ base }}comparateur.html">Qui propose quoi ?</a>
+    <a href="{{ base }}sondages.html">Sondages</a>
+    <a href="{{ base }}angles-morts.html">Angles morts</a>
+    <a href="{{ base }}peines.html">Peines comparées</a>
+  </div>
 </nav>
 {% if DEMO %}<div class="demo">Version de démonstration : les médias et les articles affichés sont fictifs.</div>{% endif %}
 <main id="contenu" tabindex="-1">
