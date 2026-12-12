@@ -110,7 +110,9 @@ def faux_get(url, **kw):
 
 
 def faux_generer(prompt, systeme="", max_tokens=0):
-    return "TITRE: Titre neutre de test\nRÉSUMÉ: Résumé factuel de test.\nDIVERGENCES: Le Journal A insiste sur un point."
+    return ("TITRE: Titre neutre de test\nRÉSUMÉ: Résumé factuel de test.\nDIVERGENCES: Le Journal A insiste sur un point.\n"
+            "ESSENTIEL: L'essentiel de test.\nFAITS:\n- Le gouvernement présente son texte de réforme des retraites (Journal A, Journal B)\n"
+            "- Fait d'une seule source, à écarter (Journal A)\nINCONNUES:\n- Point encore inconnu de test")
 
 
 ELECTIONS = {
@@ -171,6 +173,9 @@ def main():
     justice = [p for p in sujets if "La peine dans cette affaire" in p.read_text()]
     assert justice, "le sujet meurtre doit afficher le comparatif des peines"
     assert all("À lire ensuite" in p.read_text() for p in sujets), "chaque sujet doit proposer la suite (pas de page sans issue)"
+    avec_faits = [p.read_text() for p in sujets if "présente son texte de réforme des retraites (Journal A, Journal B)" in p.read_text()]
+    assert avec_faits and "essentiel de test." in avec_faits[0] and "Point encore inconnu de test" in avec_faits[0]
+    assert not any("Fait d'une seule source" in p.read_text() for p in sujets), "un fait non recoupé ne doit jamais être affiché"
     assert 'class="partager"' in justice[0].read_text() and 'id="articles"' in justice[0].read_text() and "titre-article" in justice[0].read_text()
     t = justice[0].read_text(); assert "30 ans de réclusion criminelle" in t and "25 ans de réclusion" in t and "83 %" in t and "Fausse monnaie" in t
     assert "Lyon" in (public / "region" / "auvergne-rhone-alpes.html").read_text()
@@ -222,9 +227,9 @@ def main():
         for balise, url in _re.findall(r'(<a\b[^>]*href="(https?://[^"]+)"[^>]*>)', page.read_text()):
             if url.startswith((SIGNALER, "https://libra-media.github.io/")):
                 continue
-            assert 'class="titre-article"' in balise and 'target="_blank"' in balise, f"lien externe hors article dans {page.name} : {url}"
+            assert 'class="lien-source"' in balise and 'target="_blank"' in balise, f"lien externe hors « source » dans {page.name} : {url}"
             nb_articles += 1
-    assert nb_articles > 0, "les articles doivent rester cliquables"
+    assert nb_articles > 0, "chaque article doit garder son petit lien « source » pour vérifier"
     sond = (public / "sondages.html").read_text()
     assert "Premier tour : le sondage de référence" in sond and "32,5 %" in sond and "± 2,3" in sond
     assert "notice n° 10324" in sond and "Second tour : les duels testés" in sond and "Jean-Luc Mélenchon" in sond

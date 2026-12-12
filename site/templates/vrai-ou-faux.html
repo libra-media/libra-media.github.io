@@ -5,7 +5,7 @@
 <h1>Vrai ou faux</h1>
 <p>Les dernières vérifications de faits publiées par les rédactions spécialisées : rumeurs, chiffres contestés, images détournées. Chaque vérification s'ouvre chez la rédaction qui l'a publiée, dans un nouvel onglet. Sources suivies : {% for s in sources %}{{ s.nom }}{{ ", " if not loop.last else "." }}{% endfor %}</p>
 <ul class="articles articles-sujet">
-{% for v in verifications %}<li><span class="media">{{ v.source }}</span> <a class="titre-article" href="{{ v.lien }}" rel="noopener" target="_blank">{{ v.titre }}<span class="nouvel-onglet"><span class="lecteur-ecran"> (s'ouvre dans un nouvel onglet)</span></span></a> <time>{{ v.date | date_fr }}</time></li>
+{% for v in verifications %}<li><span class="media">{{ v.source }}</span> <span class="titre-article">{{ v.titre }}</span> <a class="lien-source" href="{{ v.lien }}" rel="noopener" target="_blank">source<span class="nouvel-onglet"><span class="lecteur-ecran"> de « {{ v.titre }} » chez {{ v.media if v.media is defined else v.source }} (nouvel onglet)</span></span></a> <time>{{ v.date | date_fr }}</time></li>
 {% else %}<li class="vide">Aucune vérification récente n'a pu être lue pour le moment.</li>{% endfor %}
 </ul>
 {% endblock %}

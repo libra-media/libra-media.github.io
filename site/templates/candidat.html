@@ -44,7 +44,7 @@
 <p class="meta">{{ c.nb_articles }} articles dans {{ c.nb_medias }} médias citent {{ c.nom }}.</p>
 <ul class="articles">
 {% for a in c.articles %}
-  <li><span class="media">{{ a.media }}</span> <a class="titre-article" href="{{ a.lien }}" rel="noopener" target="_blank">{{ a.titre }}<span class="nouvel-onglet"><span class="lecteur-ecran"> (s'ouvre dans un nouvel onglet)</span></span></a> <time>{{ a.date | date_fr }}</time></li>
+  <li><span class="media">{{ a.media }}</span> <span class="titre-article">{{ a.titre }}</span> <a class="lien-source" href="{{ a.lien }}" rel="noopener" target="_blank">source<span class="nouvel-onglet"><span class="lecteur-ecran"> de « {{ a.titre }} » chez {{ a.media if a.media is defined else a.source }} (nouvel onglet)</span></span></a> <time>{{ a.date | date_fr }}</time></li>
 {% endfor %}
 </ul>
 </article>

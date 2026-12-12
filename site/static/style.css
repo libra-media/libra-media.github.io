@@ -586,3 +586,15 @@ h1 { font-weight: 800; letter-spacing: -0.03em; }
 .nouvel-onglet::after { content: "↗"; display: inline-block; margin-left: 4px; font-size: 0.8em; font-weight: 400; color: var(--muted); }
 .articles-sujet a.titre-article:hover { text-decoration: underline; text-decoration-color: var(--jaune); text-decoration-thickness: 3px; }
 .lecteur-ecran { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Article Libra : on lit sur Libra ; le lien vers le média n'est qu'un petit renvoi « source » */
+.article-libra .sur-titre { margin: 18px 0 6px; font-size: 0.78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.article-libra .essentiel { font-size: 1.2rem; font-weight: 600; line-height: 1.45; margin: 0 0 8px; padding-left: 14px; border-left: 4px solid var(--jaune); }
+.faits-recoupes, .inconnues { padding-left: 1.2em; margin: 6px 0 10px; }
+.faits-recoupes li, .inconnues li { margin-bottom: 6px; }
+.faits-recoupes li::marker { content: "✓  "; color: #2a7a34; font-weight: 700; }
+.inconnues li::marker { content: "?  "; color: #a85d00; font-weight: 700; }
+.articles-sujet .titre-article { cursor: text; }
+.articles-sujet .titre-article:hover { text-decoration: none; }
+.lien-source { grid-column: 1 / -1; justify-self: start; font-size: 0.8rem; color: var(--muted); }
+.lien-source:hover { color: var(--ink); }

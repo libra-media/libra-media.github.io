@@ -81,7 +81,7 @@
   {% if verifications %}<section class="boite">
     <h2>Vrai ou faux</h2>
     <p class="petit">Les dernières vérifications de faits des rédactions.</p>
-    <ul class="liste-courte">{% for v in verifications %}<li><a class="titre-article" href="{{ v.lien }}" rel="noopener" target="_blank">{{ v.titre }}<span class="nouvel-onglet"><span class="lecteur-ecran"> (s'ouvre dans un nouvel onglet)</span></span></a> <span>{{ v.source }}</span></li>{% endfor %}</ul>
+    <ul class="liste-courte">{% for v in verifications %}<li><span class="titre-article">{{ v.titre }}</span> <a class="lien-source" href="{{ v.lien }}" rel="noopener" target="_blank">source<span class="nouvel-onglet"><span class="lecteur-ecran"> de « {{ v.titre }} » chez {{ v.media if v.media is defined else v.source }} (nouvel onglet)</span></span></a> <span>{{ v.source }}</span></li>{% endfor %}</ul>
     <a class="fleche" href="vrai-ou-faux.html">Toutes les vérifications</a>
   </section>{% endif %}
 

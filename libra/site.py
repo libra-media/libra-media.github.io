@@ -388,14 +388,14 @@ LIEN_EXTERNE = re.compile(r'<a\b([^>]*?)\bhref="(https?://[^"]+)"([^>]*)>(.*?)</
 
 def _sans_liens_externes(dossier, site_url):
     """Le lecteur reste sur Libra : tout lien vers un autre site devient une citation en texte
-    (titre, média, source restent écrits, avec la même mise en forme). Sont gardés : les articles
-    eux-mêmes (classe « titre-article », ouverts dans un nouvel onglet, Libra reste ouvert à côté)
-    et « Signaler une erreur », moyen de contact et de correction du site."""
+    (titre, média, source restent écrits, avec la même mise en forme). Sont gardés : le petit lien
+    « source » de chaque article (classe « lien-source », nouvel onglet, pour vérifier) et
+    « Signaler une erreur », moyen de contact et de correction du site."""
     gardes = tuple(x for x in (SIGNALER, site_url) if x)
 
     def remplacer(m):
         avant, url, apres, texte = m.groups()
-        if url.startswith(gardes) or re.search(r'\bclass="[^"]*\btitre-article\b', avant + apres):
+        if url.startswith(gardes) or re.search(r'\bclass="[^"]*\blien-source\b', avant + apres):
             return m.group(0)
         classe = re.search(r'\bclass="([^"]*)"', avant + apres)
         return f'<span class="cite{(" " + classe.group(1)) if classe else ""}">{texte}</span>'

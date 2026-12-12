@@ -7,6 +7,7 @@ n'est pas renvoyé à l'IA, ce qui économise les quotas gratuits.
 import json
 import re
 import time
+import unicodedata
 
 from .config import DOSSIER_DATA, TYPES_MEDIA
 from .relais_ia import AucunFournisseurDisponible, generer
@@ -26,9 +27,12 @@ SYSTEME = (
 )
 
 
+NB_ARTICLES = 20  # articles montrés à l'IA (et seuls médias que ses faits peuvent citer)
+
+
 def _prompt(sujet):
     lignes = []
-    for a in sujet["articles"][:15]:
+    for a in sujet["articles"][:NB_ARTICLES]:
         lignes.append(f"- [{a['media']}{(' · ' + a['type_media']) if a.get('type_media') else ''}] {a['titre']} : {a.get('extrait', '')[:300]}")
     return (
         "Voici les titres et extraits publiés par différents médias sur un même sujet.\n"
@@ -41,26 +45,101 @@ def _prompt(sujet):
         "en nommant chaque fois le ou les médias concernés. Deux à quatre phrases, factuelles, sans juger qui a raison. "
         "Si les médias racontent vraiment la même chose de la même façon, écris « DIVERGENCES: aucune notable ».\n"
         "4. La rubrique du sujet, un seul mot parmi politique, international, justice, economie, sante, "
-        "environnement, sciences, societe, sport, culture, précédé de « RUBRIQUE: »."
+        "environnement, sciences, societe, sport, culture, précédé de « RUBRIQUE: ».\n"
+        "5. L'essentiel en une ou deux phrases courtes, ce qu'il faut retenir, précédé de « ESSENTIEL: ».\n"
+        "6. Les faits recoupés, précédés de « FAITS: » puis une ligne par fait commençant par « - » : "
+        "3 à 6 faits, chacun rapporté par AU MOINS DEUX médias de la liste, suivi entre parenthèses des médias qui le rapportent. "
+        "Un fait donné par un seul média n'est pas un fait recoupé : ne le mets pas ici.\n"
+        "7. Ce qu'on ne sait pas encore, précédé de « INCONNUES: » puis une ligne par point commençant par « - » : "
+        "seulement ce que les sources disent elles-mêmes ignorer, ou sur quoi elles se contredisent (en nommant les médias). "
+        "S'il n'y en a pas, écris « INCONNUES: aucune ».\n"
+        "N'ajoute rien que les titres et extraits ne disent pas : pas de contexte tiré de tes connaissances, pas de chiffre deviné."
     )
+
+
+LISTES = ("faits", "inconnues")  # champs rendus en liste à puces
 
 
 def _analyser(texte):
     """Lit la réponse de l'IA, même si elle ajoute du gras, des titres ou des espaces."""
-    res = {"titre": "", "resume": "", "divergences": "", "rubrique": ""}
-    champs = {"TITRE": "titre", "RÉSUMÉ": "resume", "RESUME": "resume", "DIVERGENCES": "divergences", "RUBRIQUE": "rubrique"}
+    res = {"titre": "", "resume": "", "divergences": "", "rubrique": "", "essentiel": "", "faits": [], "inconnues": []}
+    champs = {"TITRE": "titre", "RÉSUMÉ": "resume", "RESUME": "resume", "DIVERGENCES": "divergences", "RUBRIQUE": "rubrique",
+              "ESSENTIEL": "essentiel", "FAITS": "faits", "INCONNUES": "inconnues"}
     cle = None
     for ligne in texte.splitlines():
-        l = re.sub(r"[*#_`]", "", ligne).strip()
-        m = re.match(r"^(\d\.\s*)?(TITRE|RÉSUMÉ|RESUME|DIVERGENCES|RUBRIQUE)\s*:\s*", l, re.I)
+        brut = ligne.strip()
+        # Puce repérée AVANT d'effacer la mise en forme : « - », « • », « * », « 1. », « 1) »
+        puce = re.match(r"^(?:[-•–*]|\d+[.)])\s+(.+)", brut)
+        l = re.sub(r"[*#_`]", "", brut).strip()
+        m = re.match(r"^(\d\.\s*)?(TITRE|RÉSUMÉ|RESUME|DIVERGENCES|RUBRIQUE|ESSENTIEL|FAITS|INCONNUES)[^:\n]{0,30}:\s*", l, re.I)
         if m:
             cle = champs[m.group(2).upper()]
             l = l[m.end():]
-        if cle and l:
+            puce = None
+        if not (cle and l):
+            continue
+        if cle in LISTES:
+            if puce:
+                res[cle].append(re.sub(r"[*_`]", "", puce.group(1)).strip())
+            elif res[cle]:  # suite d'une puce coupée sur deux lignes
+                res[cle][-1] = (res[cle][-1] + " " + l).strip()
+            elif not l.lower().startswith("aucun"):
+                res[cle].append(l)
+        else:
             res[cle] = (res[cle] + " " + l).strip()
     if res["divergences"].lower().startswith("aucune"):
         res["divergences"] = ""
+    res["faits"] = [f for f in res["faits"] if len(f) > 10][:6]
+    res["inconnues"] = [f for f in res["inconnues"] if len(f) > 10 and not f.lower().startswith("aucun")][:4]
     return res
+
+
+def _norm_media(t):
+    t = "".join(c for c in unicodedata.normalize("NFKD", (t or "").lower()) if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+
+MOTS_VIDES = set("avec dans pour selon apres avant contre entre leurs elles cette sont plus tres sans sous etre avoir fait faits ont deux trois".split())
+
+
+def _mots(t):
+    """Racines des mots porteurs (5 premières lettres : « blessées » = « blessés ») et nombres."""
+    return {m if m.isdigit() else m[:5] for m in _norm_media(t).split()
+            if (m.isdigit() and len(m) >= 2) or (len(m) >= 5 and m not in MOTS_VIDES)}
+
+
+def verifier_faits(synthese, sujet):
+    """Garde-fou de vérité : un « fait recoupé » n'est gardé que s'il nomme au moins deux médias
+    montrés à l'IA ET que le titre ou l'extrait de chacun de ces médias partage des mots du fait
+    (l'IA ne peut ni s'inventer des sources ni prêter un fait à un média qui ne le dit pas)."""
+    textes = {}
+    for a in sujet.get("articles", [])[:NB_ARTICLES]:
+        if a.get("media"):
+            textes.setdefault(_norm_media(a["media"]), set()).update(_mots(a.get("titre", "") + " " + a.get("extrait", "")))
+    gardes = []
+    for fait in synthese.get("faits") or []:
+        reste = " " + _norm_media(fait) + " "
+        mots_fait = _mots(re.sub(r"\([^)]*\)", " ", fait))  # mots du fait, sans la liste des médias
+        confirmes = 0
+        # Les noms les plus longs d'abord, et chaque nom trouvé est retiré : « France 24 » ne compte pas aussi pour « France »
+        for media in sorted(textes, key=len, reverse=True):
+            if media and f" {media} " in reste:
+                reste = reste.replace(f" {media} ", " | ")
+                if len(mots_fait & textes[media]) >= min(2, len(mots_fait)):  # deux mots porteurs en commun
+                    confirmes += 1
+        if confirmes >= 2:
+            gardes.append(fait)
+    synthese["faits"] = gardes
+    return synthese
+
+
+FORMAT = 2  # 2 = article Libra (essentiel, faits recoupés, inconnues)
+
+
+def _complet(synthese):
+    """Résumé déjà demandé au format de l'article Libra ? (même si l'IA a omis une partie :
+    on ne redemande pas sans fin le même sujet)"""
+    return synthese.get("format", 1) >= FORMAT
 
 
 UNE = 15  # nombre de sujets de tête résumés en priorité
@@ -89,8 +168,11 @@ def resumer(sujets, maximum=60):
     # des médias étrangers (leurs titres sont souvent en anglais : le résumé leur donne
     # un titre en français), puis le reste dans l'ordre habituel.
     ordre = sorted(range(len(sujets)), key=lambda i: (0 if i < UNE else 1 if _surtout_etranger(sujets[i]) else 2, i))
-    for sujet in (sujets[i] for i in ordre):
-        if "synthese" in sujet or sujet["nb_medias"] < 2 or appels >= maximum:
+    # Puis, s'il reste des appels, les sujets de la une résumés à l'ancien format passent à l'article Libra complet
+    a_faire = [sujets[i] for i in ordre if "synthese" not in sujets[i]]
+    a_faire += [sujets[i] for i in range(min(UNE, len(sujets))) if "synthese" in sujets[i] and not _complet(sujets[i]["synthese"])]
+    for sujet in a_faire:
+        if sujet["nb_medias"] < 2 or appels >= maximum:
             continue
         try:
             texte = generer(_prompt(sujet), systeme=SYSTEME, max_tokens=4000)  # large : les modèles récents « réfléchissent » avant de répondre
@@ -98,7 +180,8 @@ def resumer(sujets, maximum=60):
             print(f"[résumé] arrêt : {e}")
             break
         appels += 1
-        synthese = _analyser(texte)
+        synthese = verifier_faits(_analyser(texte), sujet)
+        synthese["format"] = FORMAT
         if synthese["resume"]:
             sujet["synthese"] = cache[sujet["id"]] = synthese
         time.sleep(PAUSE_ENTRE_APPELS)
