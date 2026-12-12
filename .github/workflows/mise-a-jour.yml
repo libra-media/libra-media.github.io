@@ -22,7 +22,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # enregistrer les articles collectés
-      models: read      # GitHub Models : IA gratuite comprise dans le compte du site
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -73,8 +72,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_KEY }}   # les deux noms sont acceptés
           CLOUDFLARE_MODEL: ${{ vars.CLOUDFLARE_MODEL }}
-          GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # GitHub Models : jeton du site, droit « models: read » ci-dessus
-          GITHUB_MODELS_MODEL: ${{ vars.GITHUB_MODELS_MODEL }}
           KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
           KILO_MODEL: ${{ vars.KILO_MODEL }}
           ZAI_API_KEY: ${{ secrets.ZAI_API_KEY || secrets.Z_API_KEY }}   # les deux noms sont acceptés
@@ -85,7 +82,7 @@ jobs:
         # Après un changement du code, on régénère le site sans nouveau résumé (pas de quota d'IA consommé) :
         # les résumés déjà faits sont repris, les suivants viendront à la mise à jour planifiée.
         run: |
-          if [ "$EVENEMENT" = "push" ]; then N=0; else N=25; fi
+          if [ "$EVENEMENT" = "push" ]; then N=0; else N=30; fi
           python -m libra.pipeline --max-resumes "$N"
 
       - name: Sauvegarde des données pour la prochaine mise à jour

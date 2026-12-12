@@ -33,7 +33,8 @@ NB_ARTICLES = 20  # articles montrés à l'IA (et seuls médias que ses faits pe
 def _prompt(sujet):
     lignes = []
     for a in sujet["articles"][:NB_ARTICLES]:
-        lignes.append(f"- [{a['media']}{(' · ' + a['type_media']) if a.get('type_media') else ''}] {a['titre']} : {a.get('extrait', '')[:300]}")
+        etiquette = a["media"] + (f" · {a['type_media']}" if a.get("type_media") else "") + (f" · groupe {a['groupe']}" if a.get("groupe") else "")
+        lignes.append(f"- [{etiquette}] {a['titre']} : {a.get('extrait', '')[:300]}")
     return (
         "Voici les titres et extraits publiés par différents médias sur un même sujet.\n"
         + "\n".join(lignes)
@@ -42,18 +43,24 @@ def _prompt(sujet):
         "2. Un résumé de 3 à 5 phrases des faits établis, précédé de « RÉSUMÉ: ».\n"
         "3. Les différences de traitement entre médias, précédées de « DIVERGENCES: » : angle choisi, "
         "faits mis en avant ou passés sous silence, chiffres qui diffèrent, vocabulaire (mots chargés, qualificatifs), "
-        "en nommant chaque fois le ou les médias concernés. Deux à quatre phrases, factuelles, sans juger qui a raison. "
+        "en nommant chaque fois le ou les médias concernés. Deux à quatre phrases rédigées en un seul paragraphe (pas de liste), "
+        "factuelles, sans juger qui a raison. "
         "Si les médias racontent vraiment la même chose de la même façon, écris « DIVERGENCES: aucune notable ».\n"
         "4. La rubrique du sujet, un seul mot parmi politique, international, justice, economie, sante, "
         "environnement, sciences, societe, sport, culture, précédé de « RUBRIQUE: ».\n"
         "5. L'essentiel en une ou deux phrases courtes, ce qu'il faut retenir, précédé de « ESSENTIEL: ».\n"
         "6. Les faits recoupés, précédés de « FAITS: » puis une ligne par fait commençant par « - » : "
-        "3 à 6 faits, chacun rapporté par AU MOINS DEUX médias de la liste, suivi entre parenthèses des médias qui le rapportent. "
-        "Un fait donné par un seul média n'est pas un fait recoupé : ne le mets pas ici.\n"
+        "3 à 6 faits, chacun rapporté par AU MOINS DEUX médias de la liste appartenant à des groupes différents, "
+        "suivi entre parenthèses de quatre de ces médias au plus, de groupes différents de préférence. "
+        "Des médias d'un même groupe (indiqué après « groupe ») ou qui reprennent la même dépêche comptent pour une seule source. "
+        "Un fait donné par une seule source n'est pas un fait recoupé : ne le mets pas ici. "
+        "Écris chaque fait comme une phrase complète et autonome (qui, quoi, où, quand), avec les chiffres exacts des sources.\n"
         "7. Ce qu'on ne sait pas encore, précédé de « INCONNUES: » puis une ligne par point commençant par « - » : "
         "seulement ce que les sources disent elles-mêmes ignorer, ou sur quoi elles se contredisent (en nommant les médias). "
         "S'il n'y en a pas, écris « INCONNUES: aucune ».\n"
-        "N'ajoute rien que les titres et extraits ne disent pas : pas de contexte tiré de tes connaissances, pas de chiffre deviné."
+        "N'ajoute rien que les titres et extraits ne disent pas : pas de contexte tiré de tes connaissances, pas de chiffre deviné, "
+        "pas de date déduite. Écris pour un lecteur pressé : phrases courtes, mots simples, aucun jargon, "
+        "et le conditionnel pour ce qui n'est pas confirmé."
     )
 
 
@@ -86,6 +93,8 @@ def _analyser(texte):
             elif not l.lower().startswith("aucun"):
                 res[cle].append(l)
         else:
+            if puce:  # une liste dans un champ de texte (souvent DIVERGENCES) : on garde les phrases, sans les tirets
+                l = re.sub(r"[*_`]", "", puce.group(1)).strip()
             res[cle] = (res[cle] + " " + l).strip()
     if res["divergences"].lower().startswith("aucune"):
         res["divergences"] = ""
@@ -109,25 +118,28 @@ def _mots(t):
 
 
 def verifier_faits(synthese, sujet):
-    """Garde-fou de vérité : un « fait recoupé » n'est gardé que s'il nomme au moins deux médias
-    montrés à l'IA ET que le titre ou l'extrait de chacun de ces médias partage des mots du fait
-    (l'IA ne peut ni s'inventer des sources ni prêter un fait à un média qui ne le dit pas)."""
-    textes = {}
+    """Garde-fou de vérité : un « fait recoupé » n'est gardé que s'il nomme des médias montrés à l'IA,
+    appartenant à au moins deux groupes de presse différents, dont le titre ou l'extrait partage les mots
+    du fait (l'IA ne peut ni s'inventer des sources, ni prêter un fait à un média qui ne le dit pas,
+    ni compter neuf journaux d'un même groupe comme neuf confirmations)."""
+    textes, groupe = {}, {}
     for a in sujet.get("articles", [])[:NB_ARTICLES]:
         if a.get("media"):
-            textes.setdefault(_norm_media(a["media"]), set()).update(_mots(a.get("titre", "") + " " + a.get("extrait", "")))
+            m = _norm_media(a["media"])
+            textes.setdefault(m, set()).update(_mots(a.get("titre", "") + " " + a.get("extrait", "")))
+            groupe[m] = _norm_media(a.get("groupe")) or m  # sans propriétaire connu, le média compte seul
     gardes = []
     for fait in synthese.get("faits") or []:
         reste = " " + _norm_media(fait) + " "
         mots_fait = _mots(re.sub(r"\([^)]*\)", " ", fait))  # mots du fait, sans la liste des médias
-        confirmes = 0
+        confirmes = set()
         # Les noms les plus longs d'abord, et chaque nom trouvé est retiré : « France 24 » ne compte pas aussi pour « France »
         for media in sorted(textes, key=len, reverse=True):
             if media and f" {media} " in reste:
                 reste = reste.replace(f" {media} ", " | ")
                 if len(mots_fait & textes[media]) >= min(2, len(mots_fait)):  # deux mots porteurs en commun
-                    confirmes += 1
-        if confirmes >= 2:
+                    confirmes.add(groupe[media])  # un groupe de presse ne compte qu'une fois
+        if len(confirmes) >= 2:
             gardes.append(fait)
     synthese["faits"] = gardes
     return synthese

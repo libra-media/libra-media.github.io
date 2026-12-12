@@ -18,7 +18,6 @@ le site de chaque fournisseur avant de les renseigner.
     MISTRAL_API_KEY, MISTRAL_MODEL
     OPENROUTER_API_KEY, OPENROUTER_MODEL
     NVIDIA_API_KEY, CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN, ZAI_API_KEY, COHERE_API_KEY
-    GITHUB_MODELS_TOKEN     (fourni automatiquement par GitHub Actions, droit « models: read »)
     Kilo Code et OVHcloud   (sans clé)
     OLLAMA_MODEL            (ex. le nom du modèle installé avec "ollama pull")
 
@@ -36,9 +35,6 @@ FOURNISSEURS = [
      "cle": "GEMINI_API_KEY", "modele": "GEMINI_MODEL"},
     {"nom": "Groq", "url": "https://api.groq.com/openai/v1/chat/completions",
      "cle": "GROQ_API_KEY", "modele": "GROQ_MODEL"},
-    # GitHub Models : compris dans le compte GitHub du site, sans inscription ailleurs (jeton fourni par GitHub Actions)
-    {"nom": "GitHub Models", "url": "https://models.github.ai/inference/chat/completions",
-     "cle": "GITHUB_MODELS_TOKEN", "modele": "GITHUB_MODELS_MODEL", "defaut": "openai/gpt-4.1-mini"},
     # OVHcloud (France) : offre gratuite utilisable sans clé, avec un débit limité ; une clé (facultative) l'augmente
     {"nom": "OVHcloud", "url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
      "cle": "OVH_AI_ENDPOINTS_KEY", "cle_facultative": True, "modele": "OVH_MODEL", "defaut": "gpt-oss-120b"},

@@ -47,6 +47,17 @@ INCONNUES : aucune
     loin = {"articles": [A(f"Média {i}", "Autre sujet sans rapport") for i in range(20)] + [A("BFMTV", "700 blessés en Serbie"), A("RTL", "700 blessés en Serbie")]}
     assert verifier_faits({"faits": ["700 blessés en Serbie (BFMTV, RTL)"]}, loin)["faits"] == []
 
+    # Neuf journaux d'un même groupe ne font qu'une source ; deux groupes différents, si
+    groupe = {"articles": [dict(A(m, "Serbie : état d'urgence déclaré après l'explosion de l'usine"), groupe="EBRA") for m in ("Le Progrès", "Le Dauphiné libéré", "L'Alsace")]
+              + [A("Le Monde", "Serbie : état d'urgence déclaré après l'explosion")]}
+    fait = "Les autorités serbes ont déclaré l'état d'urgence après l'explosion"
+    assert verifier_faits({"faits": [fait + " (Le Progrès, Le Dauphiné libéré, L'Alsace)"]}, groupe)["faits"] == []
+    assert verifier_faits({"faits": [fait + " (Le Progrès, Le Monde)"]}, groupe)["faits"] != []
+
+    # Une liste dans DIVERGENCES devient un paragraphe, sans tirets
+    d = _analyser("RÉSUMÉ: x\nDIVERGENCES:\n- Le Figaro parle de 8 morts.\n- Sud Ouest cite 700 blessés.")
+    assert d["divergences"] == "Le Figaro parle de 8 morts. Sud Ouest cite 700 blessés.", d["divergences"]
+
     # Format : un sujet déjà demandé au nouveau format n'est pas redemandé, même si l'IA a omis une partie
     assert not _complet({"resume": "x"}) and _complet({"resume": "x", "format": 2})
     print("test_resume : OK")

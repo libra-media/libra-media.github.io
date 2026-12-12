@@ -46,8 +46,14 @@ def main(argv=None):
         from .icones import recuperer
         recuperer(charger_medias())
     types = {m["nom"]: TYPES_MEDIA.get(m.get("type", "national"), "") for m in charger_medias()}
+    # Propriétaire final : des médias d'un même groupe reprennent souvent la même dépêche,
+    # ils ne comptent pas comme des confirmations indépendantes d'un fait
+    from .proprietaires import charger as charger_proprietaires, proprietaire
+    table_prop = charger_proprietaires()
+    groupes = {m["nom"]: proprietaire(m["nom"], table_prop) or m.get("proprietaire") or "" for m in charger_medias()}
     for a in recents:
         a["type_media"] = types.get(a["media"], "")
+        a["groupe"] = groupes.get(a["media"], "")
     sujets = regrouper(recents)
     print(f"[sujets] {len(recents)} articles récents regroupés en {len(sujets)} sujets")
 
