@@ -169,6 +169,7 @@ def main():
     assert "Perpignan" in occitanie and "66 Pyrénées-Orientales" in occitanie
     justice = [p for p in sujets if "La peine dans cette affaire" in p.read_text()]
     assert justice, "le sujet meurtre doit afficher le comparatif des peines"
+    assert 'class="partager"' in justice[0].read_text() and 'id="articles"' in justice[0].read_text() and "titre-article" in justice[0].read_text()
     t = justice[0].read_text(); assert "30 ans de réclusion criminelle" in t and "25 ans de réclusion" in t and "83 %" in t and "Fausse monnaie" in t
     assert "Lyon" in (public / "region" / "auvergne-rhone-alpes.html").read_text()
     assert "indisponible" in (public / "sources.html").read_text()

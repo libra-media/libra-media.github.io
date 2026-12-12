@@ -255,7 +255,22 @@
     });
   }
 
+  // Partager : feuille de partage du téléphone, sinon copie du lien
+  function initPartage() {
+    document.querySelectorAll(".partager").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var donnees = { title: b.dataset.titre || document.title, url: location.href.split("#")[0] };
+        var libelle = b.querySelector("span");
+        function dire(t) { libelle.textContent = t; setTimeout(function () { libelle.textContent = "Partager"; }, 2500); }
+        if (navigator.share) { navigator.share(donnees).catch(function () {}); return; }
+        if (navigator.clipboard) navigator.clipboard.writeText(donnees.url).then(function () { dire("Lien copié"); }, function () { dire("Copie impossible"); });
+        else dire("Copie impossible");
+      });
+    });
+  }
+
   marquerPageEnCours();
+  initPartage();
   initNiveau();
   initAccueil();
   initRecherche();

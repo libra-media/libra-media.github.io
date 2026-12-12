@@ -6,6 +6,10 @@
   <p class="fil"><a href="{{ base }}index.html">À la une</a>{% if s.region %} · <a href="{{ base }}region/{{ REGIONS[s.region][1] }}.html">{{ REGIONS[s.region][0] }}</a>{% endif %}</p>
   <h1>{{ s.synthese.titre if s.synthese and s.synthese.titre else s.titre }}</h1>
   <p class="meta">{{ s.nb_medias }} média{{ 's' if s.nb_medias > 1 }}, {{ s.articles|length }} article{{ 's' if s.articles|length > 1 }}. Dernier article : {{ s.date | date_fr }}.</p>
+  <div class="actions-page">
+    <button type="button" class="partager" data-titre="{{ s.synthese.titre if s.synthese and s.synthese.titre else s.titre }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span>Partager</span></button>
+    <a class="aller" href="#articles">Les {{ s.articles|length }} article{{ 's' if s.articles|length > 1 }}, média par média</a>
+  </div>
 
   {% if s.synthese %}
   <section class="synthese">
@@ -56,14 +60,14 @@
     <p class="couverture">{% for c in s.couverture %}<span>{{ c.type }} : {{ c.n }}</span>{% endfor %}</p>
   </section>
 
-  <section>
+  <section id="articles">
     <h2>Comment chaque média en parle</h2>
     <p class="meta">Les titres sont regroupés par type de média, pour comparer d'un coup d'œil les angles et le vocabulaire.{% if s.nb_medias_prop >= 2 %} Parmi les médias dont on connaît le propriétaire, {{ s.nb_medias_prop }} appartiennent à {{ s.nb_proprietaires }} propriétaire{{ 's' if s.nb_proprietaires > 1 }} différent{{ 's' if s.nb_proprietaires > 1 }}.{% endif %} Propriétaires : <a href="{{ base }}sources.html">source et méthode</a>.</p>
     {% for groupe in s.articles | groupby("type_media") %}
     <h3 class="groupe-media">{{ groupe.grouper }} <span class="meta">{{ groupe.list | map(attribute="media") | unique | list | length }}</span></h3>
-    <ul class="articles">
+    <ul class="articles articles-sujet">
     {% for a in groupe.list | unique(attribute="lien") %}
-      <li><span class="media">{% set ic = icone(a.media) %}{% if ic %}<img class="ic" src="{{ base }}static/icones/{{ ic }}" alt="" width="16" height="16" loading="lazy">{% endif %}{{ a.media }}{% if a.proprietaire %}<span class="proprio" title="Propriétaire final"> · {{ a.proprietaire }}</span>{% endif %}</span> <a href="{{ a.lien }}" rel="noopener" target="_blank">{{ a.titre }}</a> <time>{{ a.date | date_fr }}</time>{% if a.loc and a.loc.commune %} <span class="lieu">{{ a.loc.commune }}</span>{% endif %}</li>
+      <li><span class="media">{% set ic = icone(a.media) %}{% if ic %}<img class="ic" src="{{ base }}static/icones/{{ ic }}" alt="" width="16" height="16" loading="lazy">{% endif %}{{ a.media }}{% if a.proprietaire %}<span class="proprio" title="Propriétaire final"> · {{ a.proprietaire }}</span>{% endif %}</span> <a class="titre-article" href="{{ a.lien }}" rel="noopener" target="_blank">{{ a.titre }}</a> <time>{{ a.date | date_fr }}</time>{% if a.loc and a.loc.commune %} <span class="lieu">{{ a.loc.commune }}</span>{% endif %}</li>
     {% endfor %}
     </ul>
     {% endfor %}
