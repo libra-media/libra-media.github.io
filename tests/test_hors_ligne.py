@@ -173,6 +173,8 @@ def main():
     justice = [p for p in sujets if "La peine dans cette affaire" in p.read_text()]
     assert justice, "le sujet meurtre doit afficher le comparatif des peines"
     assert all("À lire ensuite" in p.read_text() for p in sujets), "chaque sujet doit proposer la suite (pas de page sans issue)"
+    sans_resume = [p.read_text() for p in sujets if "En bref" in p.read_text()]
+    assert sans_resume and all("titre le plus représentatif" in t for t in sans_resume), "un sujet sans résumé IA doit avoir son « En bref »"
     avec_faits = [p.read_text() for p in sujets if "présente son texte de réforme des retraites (Journal A, Journal B)" in p.read_text()]
     assert avec_faits and "essentiel de test." in avec_faits[0] and "Point encore inconnu de test" in avec_faits[0]
     assert not any("Fait d'une seule source" in p.read_text() for p in sujets), "un fait non recoupé ne doit jamais être affiché"

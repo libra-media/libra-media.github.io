@@ -56,7 +56,7 @@ FOURNISSEURS = [
     # Kilo Code : modèles gratuits sans clé ni compte (200 requêtes par heure) ; une clé facultative existe
     {"nom": "Kilo Code", "url": "https://api.kilo.ai/api/gateway/chat/completions",
      "cle": "KILO_API_KEY", "cle_facultative": True, "modele": "KILO_MODEL", "defaut": "kilo-auto/free",
-     "pause_quota": 120},
+     "pause_quota": 120, "delai": 45},  # souvent lent : on n'attend pas deux minutes pour rien
     {"nom": "OpenRouter", "url": "https://openrouter.ai/api/v1/chat/completions",
      "cle": "OPENROUTER_API_KEY", "modele": "OPENROUTER_MODEL"},
     {"nom": "NVIDIA", "url": "https://integrate.api.nvidia.com/v1/chat/completions",
@@ -94,7 +94,8 @@ def _trier(nom, ids):
     """Ordre de préférence des modèles gratuits, fournisseur par fournisseur."""
     if nom == "Gemini":
         exclus = ("image", "tts", "audio", "live", "embedding", "thinking", "exp", "preview")
-        c = [i for i in ids if "flash" in i and not any(x in i for x in exclus)]
+        # Anciennes versions (2.x, 1.x) : retirées pour les nouveaux comptes, chaque essai serait perdu
+        c = [i for i in ids if "flash" in i and not any(x in i for x in exclus) and not re.search(r"gemini-[12]\.", i)]
         c.sort(key=lambda i: (not i.startswith("gemini-"), "lite" in i, [-int(n) for n in re.findall(r"\d+", i)]))
         return c
     if nom == "Groq":
@@ -194,7 +195,7 @@ def generer(prompt, systeme="Tu es un rédacteur neutre et factuel.", max_tokens
         }
 
         try:
-            r = requests.post(_url(f), headers=entetes, json=corps, timeout=120)
+            r = requests.post(_url(f), headers=entetes, json=corps, timeout=f.get("delai", 120))
         except requests.RequestException as e:
             _en_pause_jusqua[f["nom"]] = time.time() + PAUSE_PANNE
             print(f"[relais] {f['nom']} : injoignable ({e.__class__.__name__}), mis en pause")

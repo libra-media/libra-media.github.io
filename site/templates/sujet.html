@@ -27,7 +27,16 @@
   </section>
   {% if suivants %}{% set n = suivants[0] %}<p class="sujet-suivant">Sujet suivant : <a href="{{ base }}sujet/{{ n.id }}.html">{{ n.synthese.titre if n.synthese and n.synthese.titre else n.titre }}</a></p>{% endif %}
   {% else %}
-  <p class="avertissement">Le résumé de ce sujet n'est pas encore prêt : il sera ajouté lors d'une prochaine mise à jour. En attendant, les articles des différents médias sont listés ci-dessous.</p>
+  {% set b = s.en_bref %}
+  <section class="synthese en-bref">
+    <p class="sur-titre">En bref · l'article Libra arrive bientôt</p>
+    {% if b %}
+    <p class="essentiel">{{ s.nb_medias }} média{{ 's' if s.nb_medias > 1 }} en parle{{ 'nt' if s.nb_medias > 1 }}{% if b.debut %} depuis le {{ b.debut | date_fr }}{% endif %} : {% for fam, n in b.familles %}{{ n }} {{ fam | lower }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+    <p>Le titre le plus représentatif : « {{ b.titre }} » ({{ b.media }}).{% if b.nb_titres > 1 %} {{ b.nb_titres }} titres différents à comparer ci-dessous.{% endif %}</p>
+    {% endif %}
+    <p class="avertissement">Libra rédige un article à partir de tous les médias qui en parlent : il sera ajouté à une prochaine mise à jour. En attendant, comparez les titres de chaque média ci-dessous.</p>
+  </section>
+  {% if suivants %}{% set n = suivants[0] %}<p class="sujet-suivant">Sujet suivant : <a href="{{ base }}sujet/{{ n.id }}.html">{{ n.synthese.titre if n.synthese and n.synthese.titre else n.titre }}</a></p>{% endif %}
   {% endif %}
 
   {% if s.justice %}{% set j = s.justice %}

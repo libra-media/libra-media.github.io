@@ -116,6 +116,22 @@ def _rubrique(sujet, rubriques):
     return meilleure if meilleure and scores[meilleure] >= 2 else "autre"
 
 
+def _en_bref(s):
+    """Résumé sans IA d'un sujet pas encore résumé : qui en parle, depuis quand, et le titre le plus
+    représentatif (celui qui partage le plus de mots avec les autres titres)."""
+    articles = s.get("articles") or []
+    if not articles:
+        return None
+    mots = [set(m for m in re.findall(r"\w{4,}", _norm(a["titre"]))) for a in articles]
+    def centralite(i):
+        return sum(len(mots[i] & mots[j]) for j in range(len(articles)) if j != i)
+    rep = articles[max(range(len(articles)), key=centralite)] if len(articles) > 1 else articles[0]
+    dates = sorted(a["date"] for a in articles if a.get("date"))
+    familles = Counter(a.get("type_media") or "Autre" for a in articles)
+    return {"titre": rep["titre"], "media": rep["media"], "debut": dates[0] if dates else None,
+            "familles": familles.most_common(), "nb_titres": len({a["titre"] for a in articles})}
+
+
 def _carte(s):
     syn = s.get("synthese") or {}
     return {"id": s["id"], "titre": syn.get("titre") or s["titre"], "resume": (syn.get("resume") or "")[:280],
@@ -310,6 +326,8 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
     par_couverture = sorted(a_rendre.values(), key=lambda x: -x["nb_medias"])
     une_ids = [x["id"] for x in nationaux[:10]]
     for s in a_rendre.values():
+        if not s.get("synthese"):
+            s["en_bref"] = _en_bref(s)
         meme = [x for x in par_couverture if x["rubrique"] == s["rubrique"] and x["id"] != s["id"]]
         autres = [a_rendre[i] for i in une_ids if i in a_rendre and i != s["id"]]
         reste = [x for x in par_couverture if x["id"] != s["id"]]
