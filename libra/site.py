@@ -332,14 +332,25 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
     from .positions import charger as charger_positions
     from .calendrier import charger as charger_calendrier
     positions = charger_positions()
+    from .verifications import SOURCES as SOURCES_VERIF, charger as charger_verifications
+    verifications = charger_verifications()
+    # Sujets (articles Libra) classés par couverture, pour l'actualité de la campagne et les fiches candidats
+    sujets_libra = sorted((s for s in a_rendre.values() if s.get("synthese")), key=lambda s: -s["nb_medias"])
+    campagne = {}
     for c in liste_candidats:
         mots = c.get("mots_cles") or [c["nom"]]
         cites = [a for a in articles_tries if _cite(a, mots)]
+        ses_sujets = [s for s in sujets_libra if any(_cite(a, mots) for a in s["articles"][:30])]
+        for s in ses_sujets:
+            campagne.setdefault(s["id"], {"sujet": s, "candidats": []})["candidats"].append({"nom": c["nom"], "slug": _slug(c["nom"])})
+        familles = Counter(a.get("type_media") or "Autre" for a in cites)
         faits = defaultdict(list)
         for f in c.get("faits") or []:
             faits[f.get("categorie", "accusation")].append(f)
         fiche = {**c, "slug": _slug(c["nom"]), "articles": cites[:150], "nb_articles": len(cites),
-                 "nb_medias": len({a["media"] for a in cites}), "faits_par_categorie": faits}
+                 "nb_medias": len({a["media"] for a in cites}), "faits_par_categorie": faits,
+                 "sujets": ses_sujets[:6], "familles": familles.most_common(),
+                 "verifications": [v for v in verifications if _cite({"titre": v["titre"]}, mots)][:6]}
         candidats.append(fiche)
         fiche["positions"] = (positions or {}).get("par_candidat", {}).get(c["nom"], [])
         html = env.get_template("candidat.html").render(**sous, c=fiche, election=elections.get("election", {}))
@@ -352,8 +363,11 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
         fiches = {c["nom"]: c["slug"] for c in candidats}
         for f in _sondages["fourchettes"] + (_sondages["reference"] or {}).get("candidats", []):
             f["slug"] = fiches.get(f["nom"])
-    from .verifications import SOURCES as SOURCES_VERIF, charger as charger_verifications
-    verifications = charger_verifications()
+    # Baromètre : qui occupe l'espace médiatique (articles qui citent chaque candidat, 7 jours)
+    barometre = sorted(({"nom": c["nom"], "slug": c["slug"], "parti": c.get("parti", ""), "n": c["nb_articles"],
+                         "nb_medias": c["nb_medias"], "familles": c["familles"]} for c in candidats if c["nb_articles"]),
+                       key=lambda b: -b["n"])
+    actu_campagne = sorted(campagne.values(), key=lambda x: -x["sujet"]["nb_medias"])[:9]
     pages = {
         "angles-morts.html": {"angles_morts": angles_morts},
         "vrai-ou-faux.html": {"verifications": verifications, "sources": SOURCES_VERIF},
@@ -364,6 +378,7 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
         "partage.html": {"carrousels": carrousels},
         "comparateur.html": {"p": positions, "fiches": {c["nom"]: c["slug"] for c in candidats}},
         "presidentielle-2027.html": {"election": elections.get("election", {}), "candidats": candidats, "calendrier": charger_calendrier(),
+                                     "barometre": barometre, "actu_campagne": actu_campagne,
                                      "maj_candidats": maj_candidats, "source_candidats": SOURCE_CANDIDATS},
         "newsletter.html": {"newsletter_url": reglages.get("newsletter_url") or ""},
         "peines.html": {"peines": peines, "pays": list(peines[0]["cases"]) if peines else []},

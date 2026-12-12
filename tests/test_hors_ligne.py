@@ -216,6 +216,8 @@ def main():
     assert '<meta property="og:title" content="Jean Test">' in cand
     pres = (public / "presidentielle-2027.html").read_text()
     assert "2 candidatures" in pres and "Anne Autre" not in pres
+    assert "Qui occupe les médias ?" in pres and 'href="candidat/jean-test.html">Jean Test' in pres and "L'actu de la campagne" in pres.replace("&#39;", "'")
+    assert "Ses sujets de la semaine" in cand and "Voir les 3 titres" in cand
     assert "Premier tour de test" in pres and "Ce qui s'est déjà passé (1 étape)" in pres and "Décision sans date" not in pres
     assert pres.index("Premier tour de test") < pres.index("Étape ancienne de test")
     assert "Occitanie" in (public / "newsletter" / "occitanie.html").read_text()

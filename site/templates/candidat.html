@@ -40,12 +40,30 @@
 {% endif %}{% endfor %}
 {% if rien.v %}<p>Aucun élément vérifié et sourcé n'a encore été ajouté à cette fiche. Les fiches sont complétées une par une, avec la même méthode pour tous les candidats.</p>{% endif %}
 
+{% if c.sujets %}
+<h2>Ses sujets de la semaine</h2>
+<p class="meta">Les sujets qui citent {{ c.nom }}, résumés par Libra à partir de tous les médias qui en parlent.</p>
+<div class="grille-cartes">
+{% for s in c.sujets %}{% with avec_resume = true %}{% include "_sujet_carte.html" %}{% endwith %}{% endfor %}
+</div>
+{% endif %}
+
+{% if c.verifications %}
+<h2>Vrai ou faux : les vérifications qui le ou la concernent</h2>
+<ul class="articles articles-sujet">
+{% for v in c.verifications %}<li><span class="media">{{ v.source }}</span> <span class="titre-article">{{ v.titre }}</span> <a class="lien-source" href="{{ v.lien }}" rel="noopener" target="_blank">source<span class="nouvel-onglet"><span class="lecteur-ecran"> de « {{ v.titre }} » chez {{ v.source }} (nouvel onglet)</span></span></a> <time>{{ v.date | date_fr }}</time></li>{% endfor %}
+</ul>
+{% endif %}
+
 <h2>Dans les médias cette semaine</h2>
-<p class="meta">{{ c.nb_articles }} articles dans {{ c.nb_medias }} médias citent {{ c.nom }}.</p>
-<ul class="articles">
+<p class="meta">{{ c.nb_articles }} articles dans {{ c.nb_medias }} médias citent {{ c.nom }}{% if c.familles %} : {% for fam, n in c.familles %}{{ n }} {{ fam | lower }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}.</p>
+<details class="tous-articles">
+<summary>Voir les {{ c.articles | length }} titres, média par média</summary>
+<ul class="articles articles-sujet">
 {% for a in c.articles %}
   <li><span class="media">{{ a.media }}</span> <span class="titre-article">{{ a.titre }}</span> <a class="lien-source" href="{{ a.lien }}" rel="noopener" target="_blank">source<span class="nouvel-onglet"><span class="lecteur-ecran"> de « {{ a.titre }} » chez {{ a.media if a.media is defined else a.source }} (nouvel onglet)</span></span></a> <time>{{ a.date | date_fr }}</time></li>
 {% endfor %}
 </ul>
+</details>
 </article>
 {% endblock %}

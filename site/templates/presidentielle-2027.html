@@ -10,6 +10,32 @@
 <p class="boutons"><a class="bouton" href="comparateur.html">Qui propose quoi ? Comparer les candidats</a> <a class="bouton bouton-second" href="sondages.html">Voir les sondages publiés</a></p>
   <p>Chaque fiche suit le même plan : programme et propositions, sources sur la candidature, articles qui citent la personne dans tous les médias suivis, et faits judiciaires classés par niveau. Les candidats sont rangés par ordre alphabétique du nom de famille, sans classement par sondage ni par parti.</p>
 
+  {% if actu_campagne %}
+  <h2>L'actu de la campagne</h2>
+  <p class="meta">Les sujets du moment qui concernent les candidats, résumés par Libra à partir de tous les médias qui en parlent.</p>
+  <div class="grille-cartes campagne">
+  {% for x in actu_campagne %}{% set s = x.sujet %}
+    <div class="carte-campagne">
+      <p class="qui">{% for c in x.candidats[:4] %}<a href="{{ base }}candidat/{{ c.slug }}.html">{{ c.nom }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+      {% with avec_resume = false %}{% include "_sujet_carte.html" %}{% endwith %}
+    </div>
+  {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if barometre %}{% set top = barometre[0].n %}
+  <h2>Qui occupe les médias ?</h2>
+  <p class="meta">Nombre d'articles qui citent chaque candidat sur les 7 derniers jours, dans les {{ "plus de 150" }} médias suivis, par type de média. C'est une mesure de visibilité, pas de popularité ni d'intentions de vote.</p>
+  <ol class="barometre">
+  {% for b in barometre %}
+    <li><a class="b-nom" href="{{ base }}candidat/{{ b.slug }}.html">{{ b.nom }}{% if b.parti %} <small>{{ b.parti }}</small>{% endif %}</a>
+      <span class="b-barre" role="img" aria-label="{{ b.n }} articles dans {{ b.nb_medias }} médias : {% for fam, n in b.familles %}{{ n }} {{ fam | lower }}{% if not loop.last %}, {% endif %}{% endfor %}">{% set d = dict(b.familles) %}{% for fam in TYPES_MEDIA.values() %}{% if d.get(fam) %}<span class="fam-{{ loop.index }}" style="width: {{ (d[fam] / top * 100) | round(2) }}%" title="{{ fam }} : {{ d[fam] }}"></span>{% endif %}{% endfor %}</span>
+      <span class="b-val">{{ b.n }} <small>art.</small></span></li>
+  {% endfor %}
+  </ol>
+  <p class="legende-familles">{% for fam in TYPES_MEDIA.values() %}<span><i class="fam-{{ loop.index }}"></i>{{ fam }}</span>{% endfor %}</p>
+  {% endif %}
+
   <h2>{{ candidats|length }} candidatures déclarées</h2>
   <label class="filtre">Chercher un nom ou un parti <input id="filtre-candidats" type="search" placeholder="Nom, parti"></label>
   {% if candidats %}
