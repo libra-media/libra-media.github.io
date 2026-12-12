@@ -9,6 +9,8 @@ import re
 import time
 import unicodedata
 
+from . import relais_ia
+
 from .config import DOSSIER_DATA, TYPES_MEDIA
 from .relais_ia import AucunFournisseurDisponible, generer
 
@@ -155,6 +157,7 @@ def _complet(synthese):
 
 
 UNE = 15  # nombre de sujets de tête résumés en priorité
+BUDGET_SECONDES = 12 * 60  # temps maximal passé à attendre les IA à chaque mise à jour
 
 
 def _surtout_etranger(sujet):
@@ -183,16 +186,32 @@ def resumer(sujets, maximum=60):
     # Puis, s'il reste des appels, les sujets de la une résumés à l'ancien format passent à l'article Libra complet
     a_faire = [sujets[i] for i in ordre if "synthese" not in sujets[i]]
     a_faire += [sujets[i] for i in range(min(UNE, len(sujets))) if "synthese" in sujets[i] and not _complet(sujets[i]["synthese"])]
+    debut, arret = time.time(), False
     for sujet in a_faire:
+        if arret:
+            break
         if sujet["nb_medias"] < 2 or appels >= maximum:
             continue
-        try:
-            texte = generer(_prompt(sujet), systeme=SYSTEME, max_tokens=4000)  # large : les modèles récents « réfléchissent » avant de répondre
-        except AucunFournisseurDisponible as e:
-            print(f"[résumé] arrêt : {e}")
-            break
-        except Exception as e:  # une panne imprévue d'un fournisseur ne doit jamais bloquer la mise à jour du site
-            print(f"[résumé] arrêt sur erreur imprévue ({e.__class__.__name__}: {str(e)[:120]})")
+        texte = None
+        while texte is None:
+            try:
+                texte = generer(_prompt(sujet), systeme=SYSTEME, max_tokens=4000)  # large : les modèles récents « réfléchissent » avant de répondre
+            except AucunFournisseurDisponible as e:
+                # Toutes les IA sont en pause : si l'une revient bientôt (limite par minute), on l'attend,
+                # dans la limite du temps réservé aux résumés à chaque mise à jour
+                attente = relais_ia.attente_minimale()
+                if attente is not None and attente <= 150 and time.time() - debut + attente < BUDGET_SECONDES:
+                    print(f"[résumé] toutes les IA en pause, attente {int(attente)} s")
+                    time.sleep(attente + 1)
+                    continue
+                print(f"[résumé] arrêt : {e}")
+                arret = True
+                break
+            except Exception as e:  # une panne imprévue d'un fournisseur ne doit jamais bloquer la mise à jour du site
+                print(f"[résumé] arrêt sur erreur imprévue ({e.__class__.__name__}: {str(e)[:120]})")
+                arret = True
+                break
+        if texte is None:
             break
         appels += 1
         synthese = verifier_faits(_analyser(texte), sujet)

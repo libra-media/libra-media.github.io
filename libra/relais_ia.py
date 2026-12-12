@@ -37,10 +37,12 @@ FOURNISSEURS = [
      "cle": "GROQ_API_KEY", "modele": "GROQ_MODEL"},
     # OVHcloud (France) : offre gratuite utilisable sans clé, avec un débit limité ; une clé (facultative) l'augmente
     {"nom": "OVHcloud", "url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
-     "cle": "OVH_AI_ENDPOINTS_KEY", "cle_facultative": True, "modele": "OVH_MODEL", "defaut": "gpt-oss-120b"},
+     "cle": "OVH_AI_ENDPOINTS_KEY", "cle_facultative": True, "modele": "OVH_MODEL", "defaut": "gpt-oss-120b",
+     "pause_quota": 65},  # limite par minute (2 requêtes) : une minute d'attente suffit
     # Kilo Code : modèles gratuits sans clé ni compte (200 requêtes par heure) ; une clé facultative existe
     {"nom": "Kilo Code", "url": "https://api.kilo.ai/api/gateway/chat/completions",
-     "cle": "KILO_API_KEY", "cle_facultative": True, "modele": "KILO_MODEL", "defaut": "kilo-auto/free"},
+     "cle": "KILO_API_KEY", "cle_facultative": True, "modele": "KILO_MODEL", "defaut": "kilo-auto/free",
+     "pause_quota": 120},
     {"nom": "OpenRouter", "url": "https://openrouter.ai/api/v1/chat/completions",
      "cle": "OPENROUTER_API_KEY", "modele": "OPENROUTER_MODEL"},
     {"nom": "NVIDIA", "url": "https://integrate.api.nvidia.com/v1/chat/completions",
@@ -142,6 +144,20 @@ def _disponible(f):
     return time.time() >= _en_pause_jusqua.get(f["nom"], 0)
 
 
+def attente_minimale():
+    """Secondes avant qu'un fournisseur utilisable sorte de pause (None s'il n'y en a aucun)."""
+    maintenant, attentes = time.time(), []
+    for f in FOURNISSEURS:
+        if "{CLOUDFLARE_ACCOUNT_ID}" in f["url"] and not os.getenv("CLOUDFLARE_ACCOUNT_ID"):
+            continue
+        if f["cle"] and not f.get("cle_facultative") and not os.getenv(f["cle"]):
+            continue
+        if f["nom"].startswith("Ollama"):
+            continue
+        attentes.append(max(0, _en_pause_jusqua.get(f["nom"], 0) - maintenant))
+    return min(attentes) if attentes else None
+
+
 def generer(prompt, systeme="Tu es un rédacteur neutre et factuel.", max_tokens=600, essai=0):
     """Envoie le prompt au premier fournisseur disponible et renvoie le texte."""
     erreurs = []
@@ -182,7 +198,7 @@ def generer(prompt, systeme="Tu es un rédacteur neutre et factuel.", max_tokens
             print(f"[relais] {f['nom']} : erreur {r.status_code}, passage au modèle {_modeles_auto[f['nom']]}")
             return generer(prompt, systeme, max_tokens)
         if r.status_code == 429:
-            _en_pause_jusqua[f["nom"]] = time.time() + PAUSE_QUOTA
+            _en_pause_jusqua[f["nom"]] = time.time() + f.get("pause_quota", PAUSE_QUOTA)
             erreurs.append(f"{f['nom']} : quota atteint")
             continue
         if r.status_code >= 500:
