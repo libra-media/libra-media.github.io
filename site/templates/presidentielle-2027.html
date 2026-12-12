@@ -24,6 +24,27 @@
   {% else %}
   <p class="encart">La liste des candidats est momentanément indisponible.</p>
   {% endif %}
+  {% if calendrier %}
+  <h2>La campagne, étape par étape</h2>
+  {% if calendrier.a_venir %}
+  <ol class="frise">
+  {% for e in calendrier.a_venir[:8] %}
+    <li{% if e.majeur %} class="majeur"{% endif %}><time datetime="{{ e.date.isoformat() }}">{{ e.date.isoformat() | date_fr }}</time><strong>{{ e.titre }}</strong>{% if e.description %}<span>{{ e.description }}</span>{% endif %}</li>
+  {% endfor %}
+  </ol>
+  {% endif %}
+  {% if calendrier.passes %}
+  <details class="frise-passee"><summary>Ce qui s'est déjà passé ({{ calendrier.passes | length }} étape{{ "s" if calendrier.passes | length > 1 }})</summary>
+  <ol class="frise">
+  {% for e in calendrier.passes %}
+    <li class="passe"><time datetime="{{ e.date.isoformat() }}">{{ e.date.isoformat() | date_fr }}</time><strong>{{ e.titre }}</strong>{% if e.description %}<span>{{ e.description }}</span>{% endif %}</li>
+  {% endfor %}
+  </ol>
+  </details>
+  {% endif %}
+  <p class="meta mentions">Étapes datées du calendrier de l'association Repère 2027 (<a href="{{ calendrier.source }}" rel="noopener" target="_blank">data.gouv.fr</a>, Licence Ouverte 2.0) ; les dates encore incertaines ne sont pas reprises.</p>
+  {% endif %}
+
   <p class="meta">Liste des candidatures, résumés des propositions et liens vers les programmes : jeu de données « Candidatures à l'élection présidentielle 2027, statuts sourcés » (2027etmoi, data.gouv.fr){% if maj_candidats %}, mis à jour le {{ maj_candidats | date_fr }}{% endif %}. Chaque candidature renvoie à l'article de presse qui la confirme. <a href="{{ source_candidats }}" rel="noopener" target="_blank">Voir le jeu de données</a>. Une erreur ? <a href="{{ SIGNALER }}?title={{ 'Erreur : présidentielle 2027' | urlencode }}" rel="noopener" target="_blank">Signalez-la</a>, elle sera corrigée.</p>
 </section>
 <script>

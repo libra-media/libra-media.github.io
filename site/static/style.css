@@ -398,3 +398,15 @@ main:focus { outline: none; }
   .positions-candidat { grid-template-columns: 1fr; }
   .positions-candidat dd { margin-bottom: 8px; }
 }
+
+/* Frise de la campagne */
+.frise { list-style: none; padding: 0 0 0 18px; margin: 12px 0 16px; border-left: 2px solid var(--line); }
+.frise li { position: relative; padding: 0 0 16px 14px; }
+.frise li::before { content: ""; position: absolute; left: -25px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+.frise li.majeur::before { background: var(--ink); width: 14px; height: 14px; left: -27px; top: 4px; }
+.frise li.passe::before { border-color: var(--muted); }
+.frise time { display: block; font-size: var(--s-petit); color: var(--muted); font-variant-numeric: tabular-nums; }
+.frise strong { display: block; }
+.frise li.majeur strong { font-size: 1.1rem; }
+.frise span { display: block; color: #444; font-size: 0.95rem; }
+.frise-passee summary { cursor: pointer; font-weight: 600; margin: 4px 0 8px; }

@@ -94,6 +94,14 @@ retraites;Retraites;Anne Autre;Parti B;non;Aucune position publiée pour 2027 à
 immigration;Immigration;Jean Test;Parti A;oui;Quotas annuels votés au Parlement;Détail.;1er septembre 2026;;;;https://x.test/immigration;;
 """.encode("utf-8")
 
+# Calendrier : une étape passée, une à venir (statut du fichier volontairement périmé), une sans date
+from libra import calendrier as _calendrier
+FLUX[_calendrier.RESSOURCE + _calendrier.IDENT] = """date;date_iso;evenement;description;statut;echeance_majeure
+1er mars 2020;2020-03-01;Étape ancienne de test;Déjà passée.;à venir;non
+18 avril 2040;2040-04-18;PREMIER TOUR DE TEST;Scrutin.;à venir;oui
+;;Décision sans date;Pas reprise.;à venir;non
+""".encode("utf-8")
+
 
 def faux_get(url, **kw):
     if url in FLUX:
@@ -187,6 +195,8 @@ def main():
     assert '<meta property="og:title" content="Jean Test">' in cand
     pres = (public / "presidentielle-2027.html").read_text()
     assert "2 candidatures" in pres and "Anne Autre" not in pres
+    assert "Premier tour de test" in pres and "Ce qui s'est déjà passé (1 étape)" in pres and "Décision sans date" not in pres
+    assert pres.index("Premier tour de test") < pres.index("Étape ancienne de test")
     assert "Occitanie" in (public / "newsletter" / "occitanie.html").read_text()
     sond = (public / "sondages.html").read_text()
     assert "Premier tour : le sondage de référence" in sond and "32,5 %" in sond and "± 2,3" in sond

@@ -304,6 +304,7 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
     from .candidats import PAGE as SOURCE_CANDIDATS, charger as charger_candidats
     liste_candidats, maj_candidats = charger_candidats()
     from .positions import charger as charger_positions
+    from .calendrier import charger as charger_calendrier
     positions = charger_positions()
     for c in liste_candidats:
         mots = c.get("mots_cles") or [c["nom"]]
@@ -335,7 +336,7 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
         "recherche.html": {},
         "sondages.html": {"s": _sondages, "silence": _silence},
         "comparateur.html": {"p": positions, "fiches": {c["nom"]: c["slug"] for c in candidats}},
-        "presidentielle-2027.html": {"election": elections.get("election", {}), "candidats": candidats,
+        "presidentielle-2027.html": {"election": elections.get("election", {}), "candidats": candidats, "calendrier": charger_calendrier(),
                                      "maj_candidats": maj_candidats, "source_candidats": SOURCE_CANDIDATS},
         "newsletter.html": {"newsletter_url": reglages.get("newsletter_url") or ""},
         "peines.html": {"peines": peines, "pays": list(peines[0]["cases"]) if peines else []},
