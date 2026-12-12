@@ -282,8 +282,12 @@
     document.querySelectorAll(".liens, .bandeau").forEach(function (b) { b.addEventListener("scroll", deborde, { passive: true }); });
     // Le volet « Plus » se referme quand on touche ailleurs
     var plus = document.querySelector(".onglet-plus");
+    // (un toucher sur le voile sombre arrive sur l'élément <details> lui-même)
     if (plus) document.addEventListener("click", function (e) {
-      if (plus.open && !plus.contains(e.target)) plus.open = false;
+      if (plus.open && (!plus.contains(e.target) || e.target === plus)) plus.open = false;
+    });
+    if (plus) document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && plus.open) { plus.open = false; plus.querySelector("summary").focus(); }
     });
   }
 

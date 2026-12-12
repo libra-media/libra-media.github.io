@@ -352,10 +352,10 @@ a[aria-current="page"] { font-weight: 700; }
   .barre .liens.niveaux { display: none; }
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .onglets-bas { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-    background: rgba(255,255,255,.97); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    background: rgba(255,255,255,.97); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  /* pas de backdrop-filter ici : il enfermerait le voile sombre du menu « Plus » dans la barre */
   .onglets-bas > a, .onglets-bas summary { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px;
-    font-size: 0.7rem; font-weight: 500; color: var(--muted); text-decoration: none; list-style: none; cursor: pointer; min-height: 44px; justify-content: center; }
+    font-size: 0.75rem; font-weight: 500; color: var(--muted); text-decoration: none; list-style: none; cursor: pointer; min-height: 44px; justify-content: center; }
   .onglets-bas summary::-webkit-details-marker { display: none; }
   .onglets-bas svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .onglets-bas .onglet-plus svg { fill: currentColor; stroke: none; }
@@ -365,6 +365,9 @@ a[aria-current="page"] { font-weight: 700; }
     border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.18); padding: 8px; display: grid; grid-template-columns: 1fr 1fr; }
   .onglet-plus .feuille a { padding: 12px; color: var(--ink); text-decoration: none; border-radius: 8px; font-size: 0.95rem; }
   .onglet-plus .feuille a:active, .onglet-plus .feuille a:hover { background: var(--surface); }
+  .onglet-plus .feuille-titre { grid-column: 1 / -1; margin: 8px 12px 2px; font-size: 0.75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .onglet-plus .feuille-titre:first-child { margin-top: 4px; }
+  .onglet-plus[open]::before { content: ""; position: fixed; inset: 0; background: rgba(0,0,0,.35); }
 }
 @media print { .onglets-bas, .bandeau, .recherche { display: none !important; } body { padding-bottom: 0; } }
 
