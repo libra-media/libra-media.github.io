@@ -19,6 +19,7 @@
 
   <section id="essentiel" class="bloc-une">
     <h2 class="titre-section">À la une</h2>
+    <div class="progres-essentiel" id="progres-essentiel" hidden><span class="pe-texte"></span><span class="pe-barre"><span></span></span></div>
     {% if nationaux %}{% set s = nationaux[0] %}
     <article class="une">
       <a class="une-image" href="sujet/{{ s.id }}.html" tabindex="-1" aria-hidden="true"><img src="{{ img(s.rubrique, 900, 560) }}" alt="" width="900" height="560"></a>
@@ -32,9 +33,11 @@
 
   <section class="rubriques-depliables">
     <h2 class="titre-section">Par rubrique</h2>
+    <p class="petit aide-suivre" hidden>Suivez vos rubriques préférées : elles passent en tête, ouvertes. Ce choix reste sur votre appareil.</p>
     {% for cle, r in rubriques.items() %}{% set liste = par_rubrique[cle] %}{% if liste %}
     <details class="depli r-{{ cle }}" id="r-{{ cle }}">
       <summary><span class="depli-nom">{{ r.nom }}</span><span class="depli-nb">{{ liste|length }} sujet{{ 's' if liste|length > 1 }}</span><span class="depli-apercu">{{ liste[0].synthese.titre if liste[0].synthese and liste[0].synthese.titre else liste[0].titre }}</span></summary>
+      <button type="button" class="suivre" data-r="{{ cle }}" aria-pressed="false" hidden>Suivre cette rubrique</button>
       <div class="grille-cartes">
         {% for s in liste[:6] %}{% with avec_resume = false %}{% include "_sujet_carte.html" %}{% endwith %}{% endfor %}
       </div>

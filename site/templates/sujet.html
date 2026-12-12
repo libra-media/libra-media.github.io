@@ -18,6 +18,7 @@
     {% if s.divergent %}<div class="divergences"><h3>Différences de traitement</h3><p>{{ s.synthese.divergences }}</p></div>{% elif s.synthese.divergences %}<p class="meta">Différences de traitement : aucune notable entre les médias.</p>{% endif %}
     <p class="avertissement">Résumé rédigé automatiquement par une intelligence artificielle à partir des titres ci-dessous. Il peut contenir des erreurs : les articles d'origine font foi. <a href="{{ SIGNALER }}?title={{ ('Erreur : ' ~ (s.synthese.titre if s.synthese and s.synthese.titre else s.titre)) | urlencode }}&amp;body={{ ('Page : ' ~ SITE_URL ~ 'sujet/' ~ s.id ~ '.html\n\nCe qui est faux, avec une source :\n') | urlencode }}" rel="noopener" target="_blank">Signaler une erreur</a></p>
   </section>
+  {% if suivants %}{% set n = suivants[0] %}<p class="sujet-suivant">Sujet suivant : <a href="{{ base }}sujet/{{ n.id }}.html">{{ n.synthese.titre if n.synthese and n.synthese.titre else n.titre }}</a></p>{% endif %}
   {% else %}
   <p class="avertissement">Le résumé de ce sujet n'est pas encore prêt : il sera ajouté lors d'une prochaine mise à jour. En attendant, les articles des différents médias sont listés ci-dessous.</p>
   {% endif %}
@@ -72,5 +73,15 @@
     </ul>
     {% endfor %}
   </section>
+
+  {% if suivants %}
+  <section class="a-suivre" aria-labelledby="titre-a-suivre">
+    <h2 id="titre-a-suivre">À lire ensuite</h2>
+    <div class="grille-cartes">
+      {% for s in suivants %}{% with avec_resume = false, avec_image = true %}{% include "_sujet_carte.html" %}{% endwith %}{% endfor %}
+    </div>
+    <p><a class="fleche" href="{{ base }}index.html">Toute l'actualité à la une</a></p>
+  </section>
+  {% endif %}
 </article>
 {% endblock %}

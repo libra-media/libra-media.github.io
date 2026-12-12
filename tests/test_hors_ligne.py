@@ -170,6 +170,7 @@ def main():
     assert "Perpignan" in occitanie and "66 Pyrénées-Orientales" in occitanie
     justice = [p for p in sujets if "La peine dans cette affaire" in p.read_text()]
     assert justice, "le sujet meurtre doit afficher le comparatif des peines"
+    assert all("À lire ensuite" in p.read_text() for p in sujets), "chaque sujet doit proposer la suite (pas de page sans issue)"
     assert 'class="partager"' in justice[0].read_text() and 'id="articles"' in justice[0].read_text() and "titre-article" in justice[0].read_text()
     t = justice[0].read_text(); assert "30 ans de réclusion criminelle" in t and "25 ans de réclusion" in t and "83 %" in t and "Fausse monnaie" in t
     assert "Lyon" in (public / "region" / "auvergne-rhone-alpes.html").read_text()
@@ -197,6 +198,8 @@ def main():
     plan = (public / "sitemap.xml").read_text()
     assert "<loc>https://libra-media.github.io/</loc>" in plan and "index.html" not in plan and "newsletter/" not in plan
     assert "Sitemap: https://libra-media.github.io/sitemap.xml" in (public / "robots.txt").read_text()
+    assert (public / "sw.js").exists() and 'class="installer' in index, "appli installable : service worker à la racine"
+    assert 'class="suivre"' in index and 'id="progres-essentiel"' in index and 'data-id="' in index
     partage = (public / "partage.html").read_text()
     images_c = list((public / "carrousels").rglob("*.jpg"))
     assert "partage.html" not in plan, "la page de partage n'a pas à être indexée"

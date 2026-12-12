@@ -139,6 +139,8 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
     shutil.copytree(DOSSIER_STATIC, DOSSIER_SITE / "static")
     # iOS cherche aussi l'icône à la racine du site
     shutil.copy(DOSSIER_STATIC / "icone-180.png", DOSSIER_SITE / "apple-touch-icon.png")
+    # Service worker à la racine : il ne couvre que les pages de son dossier et en dessous
+    shutil.copy(DOSSIER_STATIC / "sw.js", DOSSIER_SITE / "sw.js")
     from .icones import DOSSIER as DOSSIER_ICONES, existante
     if DOSSIER_ICONES.exists():
         shutil.copytree(DOSSIER_ICONES, DOSSIER_SITE / "static" / "icones")
@@ -299,8 +301,15 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
                                                         regionaux=sujets_r[:8])
         (DOSSIER_SITE / "newsletter" / f"{slug}.html").write_text(lettre, encoding="utf-8")
 
+    # Pas de page sans issue : chaque sujet propose les suivants (même rubrique d'abord, puis la une)
+    par_couverture = sorted(a_rendre.values(), key=lambda x: -x["nb_medias"])
+    une_ids = [x["id"] for x in nationaux[:10]]
     for s in a_rendre.values():
-        html = env.get_template("sujet.html").render(**sous, s=s)
+        meme = [x for x in par_couverture if x["rubrique"] == s["rubrique"] and x["id"] != s["id"]]
+        autres = [a_rendre[i] for i in une_ids if i in a_rendre and i != s["id"]]
+        reste = [x for x in par_couverture if x["id"] != s["id"]]
+        suivants = list({x["id"]: x for x in meme[:3] + autres + meme[3:] + reste}.values())[:5]
+        html = env.get_template("sujet.html").render(**sous, s=s, suivants=suivants)
         (DOSSIER_SITE / "sujet" / f"{s['id']}.html").write_text(html, encoding="utf-8")
     # Carrousels à publier sur les réseaux (page partage.html) : les grands sujets nationaux du moment
     from .carrousels import generer as generer_carrousels

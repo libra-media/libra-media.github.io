@@ -517,3 +517,32 @@ main > [class]:is(p, ul, table) { margin-left: var(--marge); margin-right: var(-
 .texte-partage { display: grid; gap: 6px; font-weight: 600; font-size: 0.95rem; max-width: 640px; }
 .texte-partage textarea { font: inherit; font-weight: 400; font-size: 0.95rem; padding: 12px; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
 .copier-texte { margin-top: 10px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+
+/* Rétention : jamais de page sans issue */
+.sujet-suivant { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.95rem; }
+.sujet-suivant a { font-weight: 600; }
+.sujet-suivant a::after { content: " →"; }
+.a-suivre { margin-top: 48px; }
+.a-suivre .grille-cartes { grid-template-columns: 1fr; }
+
+/* Lecture : déjà lu, nouveau, essentiel du jour */
+.carte.lu h3 a { color: #6b6b6b; }
+.badge-lu, .badge-nouveau { display: inline-block; vertical-align: 2px; padding: 1px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.badge-lu { background: var(--surface); color: var(--muted); }
+.badge-nouveau { background: #e8c547; color: #111; }
+.progres-essentiel { display: grid; gap: 6px; margin: 12px 0 4px; font-size: var(--s-petit); color: var(--muted); }
+.pe-barre { height: 6px; border-radius: 3px; background: var(--surface); overflow: hidden; max-width: 320px; }
+.pe-barre span { display: block; height: 100%; width: 0; background: var(--ink); border-radius: 3px; transition: width .3s; }
+.progres-essentiel.fini { color: var(--ink); font-weight: 600; }
+.progres-essentiel.fini .pe-barre span { background: #2a7a34; }
+@media (prefers-reduced-motion: reduce) { .pe-barre span { transition: none; } }
+
+/* Rubriques suivies */
+.suivre { margin: 0 0 12px; min-height: 40px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.suivre[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.depli.suivie > summary .depli-nom::after { content: " ★"; color: #c9a227; }
+.aide-suivre { margin: 8px 0 4px; }
+
+.onglet-plus .feuille .installer { grid-column: 1 / -1; margin: 8px 4px 4px; min-height: 44px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.suivre[aria-pressed="true"]::before { content: "✓ "; }
+.progres-essentiel[hidden] { display: none; }

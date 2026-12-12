@@ -323,7 +323,99 @@
     });
   }
 
+  /* ---------- Lecture : sujets déjà lus, nouveautés depuis la dernière visite, essentiel du jour ----------
+     Tout reste sur l'appareil du lecteur (localStorage), rien n'est envoyé. */
+  function initLecture() {
+    function lire(cle, defaut) { try { return JSON.parse(localStorage.getItem(cle)) || defaut; } catch (e) { return defaut; } }
+    function garder(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+    var lus = lire("libra-lus", []);
+    var m = location.pathname.match(/\/sujet\/([a-z0-9]+)\.html$/);
+    if (m && lus.indexOf(m[1]) === -1) { lus.unshift(m[1]); lus = lus.slice(0, 400); garder("libra-lus", lus); }
+    // Repère « nouveau » : début de la visite précédente (une visite = pas plus de 30 min d'inactivité)
+    var maintenant = Date.now(), vu = lire("libra-vu", null), reference = lire("libra-reference", null);
+    if (vu && maintenant - vu > 30 * 60 * 1000) { reference = vu; garder("libra-reference", reference); }
+    garder("libra-vu", maintenant);
+    document.querySelectorAll(".carte[data-id]").forEach(function (c) {
+      var lu = lus.indexOf(c.dataset.id) !== -1;
+      var h = c.querySelector("h3");
+      if (lu) {
+        c.classList.add("lu");
+        if (h) h.insertAdjacentHTML("beforeend", ' <span class="badge-lu">Lu</span>');
+      } else if (reference && Date.parse(c.dataset.date) > reference && h) {
+        h.insertAdjacentHTML("afterbegin", '<span class="badge-nouveau">Nouveau</span> ');
+      }
+    });
+    // L'essentiel du jour : les 5 grands sujets de la une, une info « qu'on peut finir »
+    var zone = document.getElementById("progres-essentiel");
+    if (zone) {
+      var ids = [].map.call(document.querySelectorAll("#essentiel .carte[data-id]"), function (c) { return c.dataset.id; });
+      if (ids.length) {
+        var n = ids.filter(function (i) { return lus.indexOf(i) !== -1; }).length;
+        zone.querySelector(".pe-texte").textContent = n >= ids.length
+          ? (ids.length > 1 ? "Vous êtes à jour : les " + ids.length + " grands sujets du moment sont lus." : "Vous êtes à jour : le grand sujet du moment est lu.")
+          : "L'essentiel du moment : " + n + " sujet" + (n > 1 ? "s" : "") + " lu" + (n > 1 ? "s" : "") + " sur " + ids.length;
+        zone.querySelector(".pe-barre span").style.width = Math.round(100 * n / ids.length) + "%";
+        zone.classList.toggle("fini", n >= ids.length);
+        zone.hidden = false;
+      }
+    }
+  }
+
+  /* ---------- Rubriques suivies : en tête de l'accueil, ouvertes (choix gardé sur l'appareil) ---------- */
+  function initSuivi() {
+    var boutons = document.querySelectorAll(".suivre[data-r]");
+    if (!boutons.length) return;
+    var suivies;
+    try { suivies = JSON.parse(localStorage.getItem("libra-suivies")) || []; } catch (e) { suivies = []; }
+    var aide = document.querySelector(".aide-suivre");
+    if (aide) aide.hidden = false;
+    var ordre = [].slice.call(document.querySelectorAll(".rubriques-depliables details"));
+    function appliquer() {
+      boutons.forEach(function (b) {
+        var oui = suivies.indexOf(b.dataset.r) !== -1, bloc = b.closest("details");
+        b.hidden = false;
+        b.setAttribute("aria-pressed", oui ? "true" : "false"); // libellé fixe, l'état est porté par aria-pressed
+        bloc.classList.toggle("suivie", oui);
+      });
+      // Rubriques suivies en tête (dans l'ordre choisi), les autres dans leur ordre d'origine
+      if (!ordre.length) return;
+      var parent = ordre[0].parentNode;
+      var rang = suivies.map(function (r) { return document.getElementById("r-" + r); }).filter(Boolean);
+      rang.concat(ordre.filter(function (d) { return rang.indexOf(d) === -1; })).forEach(function (d) { parent.appendChild(d); });
+      rang.forEach(function (d) { d.open = true; });
+    }
+    boutons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = suivies.indexOf(b.dataset.r);
+        if (i === -1) suivies.push(b.dataset.r); else suivies.splice(i, 1);
+        try { localStorage.setItem("libra-suivies", JSON.stringify(suivies)); } catch (e) {}
+        appliquer();
+      });
+    });
+    appliquer();
+  }
+
+  /* ---------- Appli : installable sur l'écran d'accueil, lisible hors connexion ---------- */
+  function initAppli() {
+    if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(BASE + "sw.js").catch(function () {});
+    var invite = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault(); invite = e;
+      document.querySelectorAll(".installer").forEach(function (b) { b.hidden = false; });
+    });
+    document.querySelectorAll(".installer").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (!invite) return;
+        invite.prompt();
+        invite.userChoice.then(function () { invite = null; document.querySelectorAll(".installer").forEach(function (x) { x.hidden = true; }); });
+      });
+    });
+  }
+
   marquerPageEnCours();
+  initAppli();
+  initSuivi();
+  initLecture();
   initPartage();
   initNiveau();
   initAccueil();
