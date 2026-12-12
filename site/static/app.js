@@ -111,6 +111,7 @@
       chargerCommunes().then(function (cs) {
         var c = cs.filter(function (x) { return x[0] === b.dataset.ville; })[0];
         if (c) choisir(c);
+        else liste.innerHTML = "<li><em>Ville introuvable dans la liste des communes, tapez son nom ci-dessus.</em></li>";
       }).catch(function () { liste.innerHTML = "<li><em>Liste des communes momentanément indisponible.</em></li>"; });
     });
     document.getElementById("me-localiser").addEventListener("click", function () {
@@ -211,6 +212,8 @@
       etat.textContent = res.length + " article" + (res.length > 1 ? "s" : "") + " pour « " + q + " » sur " + periode +
         (res.length > 300 ? " (300 plus récents affichés)" : "") + ".";
       zone.innerHTML = res.slice(0, 300).map(ligneArticle).join("");
+      var titreArticles = document.getElementById("titre-articles");
+      if (titreArticles && res.length) titreArticles.hidden = false;
     }
     etat.textContent = "Recherche en cours…";
     // Sujets d'abord : une page qui résume ce que disent tous les médias vaut mieux qu'une liste de titres
@@ -299,9 +302,13 @@
         var donnees = { title: b.dataset.titre || document.title, url: b.hasAttribute("data-ancre") ? location.href : location.href.split("#")[0] };
         var libelle = b.querySelector("span");
         function dire(t) { libelle.textContent = t; setTimeout(function () { libelle.textContent = "Partager"; }, 2500); }
-        if (navigator.share) { navigator.share(donnees).catch(function () {}); return; }
-        if (navigator.clipboard) navigator.clipboard.writeText(donnees.url).then(function () { dire("Lien copié"); }, function () { dire("Copie impossible"); });
-        else dire("Copie impossible");
+        function copier() {
+          if (navigator.clipboard) navigator.clipboard.writeText(donnees.url).then(function () { dire("Lien copié"); }, function () { dire("Copie impossible"); });
+          else dire("Copie impossible");
+        }
+        // Partage annulé par le lecteur : rien à faire ; autre échec : on copie le lien à la place
+        if (navigator.share) { navigator.share(donnees).catch(function (err) { if (!err || err.name !== "AbortError") copier(); }); return; }
+        copier();
       });
     });
   }

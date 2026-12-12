@@ -6,7 +6,7 @@
 <p class="fil"><a href="{{ base }}presidentielle-2027.html">Présidentielle 2027</a></p>
 <h1>{{ c.nom }}</h1>
 <p class="chapeau-page">{{ c.parti }}</p>
-<div class="actions-page"><button type="button" class="partager" data-titre="{{ c.nom }} : programme, positions et actualité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span>Partager</span></button></div>
+<div class="actions-page"><button type="button" class="partager" data-titre="{{ c.nom }} : programme, positions et actualité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span aria-live="polite">Partager</span></button></div>
 {% if c.statut_detail %}<p>{{ c.statut_detail }}{% if c.source_statut %} <a href="{{ c.source_statut }}" rel="noopener" target="_blank">Source</a>{% endif %}</p>{% endif %}
 
 <h2>Programme</h2>

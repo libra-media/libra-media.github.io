@@ -7,7 +7,7 @@
   <h1>{{ s.synthese.titre if s.synthese and s.synthese.titre else s.titre }}</h1>
   <p class="meta">{{ s.nb_medias }} média{{ 's' if s.nb_medias > 1 }}, {{ s.articles|length }} article{{ 's' if s.articles|length > 1 }}. Dernier article : {{ s.date | date_fr }}.</p>
   <div class="actions-page">
-    <button type="button" class="partager" data-titre="{{ s.synthese.titre if s.synthese and s.synthese.titre else s.titre }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span>Partager</span></button>
+    <button type="button" class="partager" data-titre="{{ s.synthese.titre if s.synthese and s.synthese.titre else s.titre }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span aria-live="polite">Partager</span></button>
     <a class="aller" href="#articles">Les {{ s.articles|length }} article{{ 's' if s.articles|length > 1 }}, média par média</a>
   </div>
 

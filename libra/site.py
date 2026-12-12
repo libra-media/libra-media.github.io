@@ -305,7 +305,8 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
     # Sujets cherchables : la recherche propose d'abord la page sujet, avec son résumé, avant les articles bruts
     _ecrire_json(DOSSIER_SITE / "donnees" / "sujets.json",
                  [[c["id"], c["titre"], c["nb"], c["date"], c["resume"][:160]]
-                  for c in sorted((_carte(s) for s in a_rendre.values()), key=lambda c: (-c["nb"], c["date"]))])
+                  for c in sorted(sorted((_carte(s) for s in a_rendre.values()), key=lambda c: c["date"], reverse=True),
+                                  key=lambda c: -c["nb"])])  # plus de médias d'abord, puis le plus récent
 
     # Présidentielle : même fiche pour chaque candidat
     candidats = []

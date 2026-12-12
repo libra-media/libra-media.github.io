@@ -69,7 +69,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_MODEL: ${{ vars.CLOUDFLARE_MODEL }}
-        run: python -m libra.pipeline --max-resumes 25
+          EVENEMENT: ${{ github.event_name }}
+        # Après un changement du code, on régénère le site sans nouveau résumé (pas de quota d'IA consommé) :
+        # les résumés déjà faits sont repris, les suivants viendront à la mise à jour planifiée.
+        run: |
+          if [ "$EVENEMENT" = "push" ]; then N=0; else N=25; fi
+          python -m libra.pipeline --max-resumes "$N"
 
       - name: Sauvegarde des données pour la prochaine mise à jour
         if: always()
