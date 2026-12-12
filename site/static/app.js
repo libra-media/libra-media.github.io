@@ -295,7 +295,8 @@
   function initPartage() {
     document.querySelectorAll(".partager").forEach(function (b) {
       b.addEventListener("click", function () {
-        var donnees = { title: b.dataset.titre || document.title, url: location.href.split("#")[0] };
+        // data-ancre : le lien garde la partie choisie de la page (thème du comparateur...)
+        var donnees = { title: b.dataset.titre || document.title, url: b.hasAttribute("data-ancre") ? location.href : location.href.split("#")[0] };
         var libelle = b.querySelector("span");
         function dire(t) { libelle.textContent = t; setTimeout(function () { libelle.textContent = "Partager"; }, 2500); }
         if (navigator.share) { navigator.share(donnees).catch(function () {}); return; }
