@@ -507,3 +507,13 @@ main > [class]:is(p, ul, table) { margin-left: var(--marge); margin-right: var(-
   .carte.avec-image .vignette { width: 84px; height: 84px; }
   .vrai-faux-moment { margin-bottom: 24px; padding: 16px; }
 }
+
+/* Page « Carrousels à partager » */
+.carrousel { margin-bottom: 48px; }
+.carrousel h2 a { color: inherit; text-decoration: none; }
+.carrousel-images { display: flex; gap: 10px; overflow-x: auto; padding: 10px 0 14px; scroll-snap-type: x mandatory; }
+.carrousel-images a { flex: none; scroll-snap-align: start; }
+.carrousel-images img { width: 216px; height: 270px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; }
+.texte-partage { display: grid; gap: 6px; font-weight: 600; font-size: 0.95rem; max-width: 640px; }
+.texte-partage textarea { font: inherit; font-weight: 400; font-size: 0.95rem; padding: 12px; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
+.copier-texte { margin-top: 10px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titre %}Carrousels à partager{% endblock %}
+{% block description %}Les grands sujets du moment en images prêtes à publier : comment chaque média en parle.{% endblock %}
+{% block contenu %}
+<div class="niveau-entete">
+  <h1>Carrousels à partager</h1>
+  <p>Les grands sujets du moment en images au format Instagram (portrait 4:5), refaites à chaque mise à jour : le sujet, ce que disent les sources, puis comment chaque famille de médias le présente. Téléchargez les images dans l'ordre, publiez-les en carrousel et copiez le texte d'accompagnement.</p>
+</div>
+<div class="niveau-corps">
+{% for c in carrousels %}
+  <section class="carrousel" aria-labelledby="c-{{ c.id }}">
+    <h2 class="titre-section" id="c-{{ c.id }}"><a href="sujet/{{ c.id }}.html">{{ c.titre }}</a></h2>
+    <p class="meta">{{ c.images | length }} images · {{ c.nb_medias }} médias · touchez une image pour l'ouvrir en grand, puis enregistrez-la.</p>
+    <div class="carrousel-images">
+      {% for im in c.images %}<a href="{{ im }}" download="libra-{{ c.id }}-{{ loop.index }}.jpg"><img src="{{ im }}" alt="Image {{ loop.index }} du carrousel" width="216" height="270" loading="lazy"></a>{% endfor %}
+    </div>
+    <label class="texte-partage">Texte d'accompagnement
+      <textarea readonly rows="7">{{ c.texte }}</textarea>
+    </label>
+    <button type="button" class="copier-texte">Copier le texte</button>
+  </section>
+{% else %}
+  <p class="vide">Aucun carrousel pour le moment : ils reviendront à la prochaine mise à jour.</p>
+{% endfor %}
+  <p class="meta">Les titres cités appartiennent à leurs médias et restent attribués à chacun. Les résumés sont rédigés par une IA à partir des titres : relisez avant de publier, les articles d'origine font foi.</p>
+</div>
+<script>
+document.querySelectorAll('.copier-texte').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var zone = b.previousElementSibling.querySelector('textarea');
+    function fait(t) { b.textContent = t; setTimeout(function () { b.textContent = 'Copier le texte'; }, 2500); }
+    if (navigator.clipboard) navigator.clipboard.writeText(zone.value).then(function () { fait('Texte copié'); }, function () { zone.select(); fait('Sélectionné : copiez-le'); });
+    else { zone.select(); fait('Sélectionné : copiez-le'); }
+  });
+});
+</script>
+{% endblock %}

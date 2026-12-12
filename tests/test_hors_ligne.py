@@ -197,6 +197,15 @@ def main():
     plan = (public / "sitemap.xml").read_text()
     assert "<loc>https://libra-media.github.io/</loc>" in plan and "index.html" not in plan and "newsletter/" not in plan
     assert "Sitemap: https://libra-media.github.io/sitemap.xml" in (public / "robots.txt").read_text()
+    partage = (public / "partage.html").read_text()
+    images_c = list((public / "carrousels").rglob("*.jpg"))
+    assert "partage.html" not in plan, "la page de partage n'a pas à être indexée"
+    if images_c:  # Pillow et une police présents : carrousel complet, couverture puis fin
+        assert len(images_c) >= 4 and 'download="libra-' in partage and "Copier le texte" in partage
+        from PIL import Image
+        assert Image.open(images_c[0]).size == (1080, 1350)
+    else:
+        assert "Aucun carrousel" in partage
     assert '<meta property="og:title" content="Jean Test">' in cand
     pres = (public / "presidentielle-2027.html").read_text()
     assert "2 candidatures" in pres and "Anne Autre" not in pres

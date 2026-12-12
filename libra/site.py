@@ -302,6 +302,9 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
     for s in a_rendre.values():
         html = env.get_template("sujet.html").render(**sous, s=s)
         (DOSSIER_SITE / "sujet" / f"{s['id']}.html").write_text(html, encoding="utf-8")
+    # Carrousels à publier sur les réseaux (page partage.html) : les grands sujets nationaux du moment
+    from .carrousels import generer as generer_carrousels
+    carrousels = generer_carrousels(nationaux, DOSSIER_SITE, env.globals["SITE_URL"])
     # Sujets cherchables : la recherche propose d'abord la page sujet, avec son résumé, avant les articles bruts
     _ecrire_json(DOSSIER_SITE / "donnees" / "sujets.json",
                  [[c["id"], c["titre"], c["nb"], c["date"], c["resume"][:160]]
@@ -344,6 +347,7 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
                        "nb_sources": len(actifs), "angles_morts": angles_morts, "verifications": verifications[:4]},
         "recherche.html": {},
         "sondages.html": {"s": _sondages, "silence": _silence},
+        "partage.html": {"carrousels": carrousels},
         "comparateur.html": {"p": positions, "fiches": {c["nom"]: c["slug"] for c in candidats}},
         "presidentielle-2027.html": {"election": elections.get("election", {}), "candidats": candidats, "calendrier": charger_calendrier(),
                                      "maj_candidats": maj_candidats, "source_candidats": SOURCE_CANDIDATS},
@@ -365,12 +369,12 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
 
 
 def _plan_du_site(site_url):
-    """robots.txt et sitemap.xml (toutes les pages sauf les lettres d'information)."""
+    """robots.txt et sitemap.xml (toutes les pages sauf les lettres d'information et la page de partage)."""
     robots = "User-agent: *\nAllow: /\n"
     if site_url:
         from xml.sax.saxutils import escape
         pages = sorted(p.relative_to(DOSSIER_SITE).as_posix() for p in DOSSIER_SITE.rglob("*.html")
-                       if p.relative_to(DOSSIER_SITE).parts[0] != "newsletter")
+                       if p.relative_to(DOSSIER_SITE).parts[0] != "newsletter" and p.name != "partage.html")
         lignes = "".join(f"<url><loc>{escape(site_url + ("" if p == "index.html" else p))}</loc></url>\n" for p in pages)
         (DOSSIER_SITE / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
