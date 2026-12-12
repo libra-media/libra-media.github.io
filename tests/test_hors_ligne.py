@@ -177,6 +177,8 @@ def main():
     dep30 = j.loads((public / "donnees" / "dep" / "66.json").read_text())
     assert any(a[4] == "Perpignan" and a[6] == 42.70 for a in dep30)
     assert sum(len(j.loads((public / "donnees" / f"recherche-{n}.json").read_text())) for n in (1, 2, 3)) == 8
+    sujets_json = j.loads((public / "donnees" / "sujets.json").read_text())
+    assert len(sujets_json) == len(sujets) and sujets_json[0][1] == "Titre neutre de test", sujets_json[:1]
     assert (public / "donnees" / "communes.json").exists() and (public / "donnees" / "region" / "76.json").exists()
     cand = (public / "candidat" / "jean-test.html").read_text()
     assert "Enquête ou information judiciaire" in cand and "Conteste." in cand and "Retraites" in cand

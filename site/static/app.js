@@ -35,7 +35,7 @@
 
   function ligneArticle(a) {
     // a = [titre, lien, media, date, commune, departement, lat, lon]
-    return '<li><span class="media">' + esc(a[2]) + '</span> <a href="' + esc(a[1]) + '" rel="noopener" target="_blank">' +
+    return '<li><span class="media">' + esc(a[2]) + '</span> <a class="titre-article" href="' + esc(a[1]) + '" rel="noopener" target="_blank">' +
       esc(a[0]) + "</a> <time>" + dateFr(a[3]) + "</time>" + (a[4] ? ' <span class="lieu">' + esc(a[4]) + "</span>" : "") + "</li>";
   }
 
@@ -203,6 +203,21 @@
       zone.innerHTML = res.slice(0, 300).map(ligneArticle).join("");
     }
     etat.textContent = "Recherche en cours…";
+    // Sujets d'abord : une page qui résume ce que disent tous les médias vaut mieux qu'une liste de titres
+    charger("donnees/sujets.json").then(function (sujets) {
+      var trouves = sujets.filter(function (s) {
+        var t = norm(s[1] + " " + s[4]);
+        return mots.every(function (m) { return t.indexOf(m) !== -1; });
+      }).slice(0, 6);
+      if (!trouves.length) return;
+      document.getElementById("liste-sujets").innerHTML = trouves.map(function (s) {
+        return '<article class="carte"><h3><a href="' + BASE + "sujet/" + esc(s[0]) + '.html">' + esc(s[1]) + "</a></h3>" +
+          (s[4] ? '<p class="resume-carte">' + esc(s[4]) + (s[4].length >= 160 ? "…" : "") + "</p>" : "") +
+          '<p class="meta"><strong>' + s[2] + " média" + (s[2] > 1 ? "s" : "") + "</strong> · " + dateFr(s[3]) + "</p></article>";
+      }).join("");
+      document.getElementById("sujets-trouves").hidden = false;
+      document.getElementById("titre-articles").hidden = false;
+    }).catch(function () {});
     charger("donnees/recherche-1.json").then(function (arts) {
       res = filtrer(arts); afficher("les 3 derniers jours");
       if (bouton) bouton.hidden = false;

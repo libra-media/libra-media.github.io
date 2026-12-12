@@ -302,6 +302,10 @@ def generer(sujets, articles, rapport, peine_par_sujet, communes=None, peines_pr
     for s in a_rendre.values():
         html = env.get_template("sujet.html").render(**sous, s=s)
         (DOSSIER_SITE / "sujet" / f"{s['id']}.html").write_text(html, encoding="utf-8")
+    # Sujets cherchables : la recherche propose d'abord la page sujet, avec son résumé, avant les articles bruts
+    _ecrire_json(DOSSIER_SITE / "donnees" / "sujets.json",
+                 [[c["id"], c["titre"], c["nb"], c["date"], c["resume"][:160]]
+                  for c in sorted((_carte(s) for s in a_rendre.values()), key=lambda c: (-c["nb"], c["date"]))])
 
     # Présidentielle : même fiche pour chaque candidat
     candidats = []

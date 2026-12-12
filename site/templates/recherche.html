@@ -1,12 +1,21 @@
 {% extends "base.html" %}
 {% block titre %}Recherche{% endblock %}
 {% block contenu %}
+<div class="niveau-entete">
 <h1>Recherche</h1>
 <form class="grande-recherche" action="recherche.html" method="get">
   <input id="q" type="search" name="q" placeholder="Une ville, un sujet, un nom : Paris, Montpellier incendie, réforme…">
   <button type="submit">Rechercher</button>
 </form>
 <p class="meta" id="etat-recherche">Recherche dans tous les articles des 3 derniers jours, tous médias et toutes régions confondus.</p>
+</div>
+<div class="niveau-corps">
+<section id="sujets-trouves" hidden>
+  <h2 class="titre-section">Sujets</h2>
+  <div class="grille-cartes" id="liste-sujets"></div>
+</section>
+<h2 class="titre-section" id="titre-articles" hidden>Articles</h2>
 <p><button type="button" id="plus-loin" class="lien" hidden>Chercher aussi dans les 30 derniers jours</button></p>
-<ul class="articles" id="resultats"></ul>
+<ul class="articles articles-sujet" id="resultats"></ul>
+</div>
 {% endblock %}
