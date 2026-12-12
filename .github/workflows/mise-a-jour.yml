@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # enregistrer les articles collectés
+      models: read      # GitHub Models : IA gratuite comprise dans le compte du site
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -71,6 +72,14 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_MODEL: ${{ vars.CLOUDFLARE_MODEL }}
+          GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # GitHub Models : jeton du site, droit « models: read » ci-dessus
+          GITHUB_MODELS_MODEL: ${{ vars.GITHUB_MODELS_MODEL }}
+          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
+          KILO_MODEL: ${{ vars.KILO_MODEL }}
+          ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+          ZAI_MODEL: ${{ vars.ZAI_MODEL }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+          COHERE_MODEL: ${{ vars.COHERE_MODEL }}
           EVENEMENT: ${{ github.event_name }}
         # Après un changement du code, on régénère le site sans nouveau résumé (pas de quota d'IA consommé) :
         # les résumés déjà faits sont repris, les suivants viendront à la mise à jour planifiée.

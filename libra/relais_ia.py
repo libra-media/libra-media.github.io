@@ -17,6 +17,9 @@ le site de chaque fournisseur avant de les renseigner.
     GROQ_API_KEY, GROQ_MODEL
     MISTRAL_API_KEY, MISTRAL_MODEL
     OPENROUTER_API_KEY, OPENROUTER_MODEL
+    NVIDIA_API_KEY, CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN, ZAI_API_KEY, COHERE_API_KEY
+    GITHUB_MODELS_TOKEN     (fourni automatiquement par GitHub Actions, droit « models: read »)
+    Kilo Code et OVHcloud   (sans clé)
     OLLAMA_MODEL            (ex. le nom du modèle installé avec "ollama pull")
 
 Dépendance : pip install requests
@@ -33,9 +36,15 @@ FOURNISSEURS = [
      "cle": "GEMINI_API_KEY", "modele": "GEMINI_MODEL"},
     {"nom": "Groq", "url": "https://api.groq.com/openai/v1/chat/completions",
      "cle": "GROQ_API_KEY", "modele": "GROQ_MODEL"},
+    # GitHub Models : compris dans le compte GitHub du site, sans inscription ailleurs (jeton fourni par GitHub Actions)
+    {"nom": "GitHub Models", "url": "https://models.github.ai/inference/chat/completions",
+     "cle": "GITHUB_MODELS_TOKEN", "modele": "GITHUB_MODELS_MODEL", "defaut": "openai/gpt-4.1-mini"},
     # OVHcloud (France) : offre gratuite utilisable sans clé, avec un débit limité ; une clé (facultative) l'augmente
     {"nom": "OVHcloud", "url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
      "cle": "OVH_AI_ENDPOINTS_KEY", "cle_facultative": True, "modele": "OVH_MODEL", "defaut": "gpt-oss-120b"},
+    # Kilo Code : modèles gratuits sans clé ni compte (200 requêtes par heure) ; une clé facultative existe
+    {"nom": "Kilo Code", "url": "https://api.kilo.ai/api/gateway/chat/completions",
+     "cle": "KILO_API_KEY", "cle_facultative": True, "modele": "KILO_MODEL", "defaut": "kilo-auto/free"},
     {"nom": "OpenRouter", "url": "https://openrouter.ai/api/v1/chat/completions",
      "cle": "OPENROUTER_API_KEY", "modele": "OPENROUTER_MODEL"},
     {"nom": "NVIDIA", "url": "https://integrate.api.nvidia.com/v1/chat/completions",
@@ -44,6 +53,12 @@ FOURNISSEURS = [
      "cle": "CLOUDFLARE_API_TOKEN", "modele": "CLOUDFLARE_MODEL", "defaut": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"},
     {"nom": "Mistral", "url": "https://api.mistral.ai/v1/chat/completions",
      "cle": "MISTRAL_API_KEY", "modele": "MISTRAL_MODEL"},
+    # Z AI (GLM) : modèles gratuits, compte avec numéro de téléphone
+    {"nom": "Z AI", "url": "https://api.z.ai/api/paas/v4/chat/completions",
+     "cle": "ZAI_API_KEY", "modele": "ZAI_MODEL", "defaut": "glm-4.7-flash"},
+    # Cohere : clé d'essai gratuite, 1 000 appels par mois, usage non commercial (Libra est gratuit et sans publicité)
+    {"nom": "Cohere", "url": "https://api.cohere.ai/compatibility/v1/chat/completions",
+     "cle": "COHERE_API_KEY", "modele": "COHERE_MODEL", "defaut": "command-a-03-2025"},
     {"nom": "Ollama (PC local)", "url": "http://localhost:11434/v1/chat/completions",
      "cle": None, "modele": "OLLAMA_MODEL"},
 ]
