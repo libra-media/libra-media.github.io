@@ -2,8 +2,14 @@ name: Mise à jour du site
 
 on:
   schedule:
-    - cron: "17 * * * *"   # toutes les heures, jour et nuit (GitHub peut décaler de quelques minutes)
+    # Deux créneaux par heure : GitHub retarde ou saute souvent les tâches planifiées aux heures chargées.
+    # Une seule mise à jour tourne à la fois (voir « concurrency » plus bas).
+    - cron: "17 * * * *"
+    - cron: "47 * * * *"
   workflow_dispatch:          # bouton « Run workflow » pour lancer à la main
+  push:                       # un changement du code ou de la configuration est mis en ligne aussitôt
+    branches: [main]
+    paths: ["libra/**", "site/**", "config/**", "tests/**", "requirements.txt", ".github/workflows/**"]
 
 permissions: {}   # aucun droit par défaut : chaque étape reçoit seulement ce qu'il lui faut
 
