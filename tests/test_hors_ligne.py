@@ -167,6 +167,7 @@ def main():
     index = (public / "index.html").read_text()
     assert "Titre neutre de test" in index
     assert "issues/new" in index, "lien de signalement absent du pied de page"
+    assert index.count('class="menu-deroulant') == 4 and "Près de chez vous" in index and 'href="voter-2027.html">Voter en 2027' in index
     assert 'class="menu-rubriques"' in index and 'class="raccourcis"' in index and 'href="comparateur.html">Qui propose quoi ?' in index
     occitanie = (public / "region" / "occitanie.html").read_text()
     assert "Perpignan" in occitanie and "66 Pyrénées-Orientales" in occitanie

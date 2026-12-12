@@ -658,3 +658,43 @@ h1 { font-weight: 800; letter-spacing: -0.03em; }
 .etape-date { margin: 0; font-size: var(--s-petit); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .etape-date strong { background: var(--jaune); color: #111; padding: 1px 8px; border-radius: 6px; }
 .voter .bouton { margin-top: 4px; }
+
+/* ============ Menu principal (ordinateur) : une seule barre, menus déroulants ============
+   Remplace les deux barres (niveaux + bande) sur grand écran. Sur mobile, la barre du bas et la bande restent. */
+.menu-principal { gap: 6px; }
+.menu-principal > a, .menu-deroulant > summary { padding: 8px 12px; border-radius: 999px; }
+.menu-principal > a:hover, .menu-deroulant > summary:hover { background: #fbf1c4; text-decoration: none; }
+.menu-deroulant { position: relative; }
+.menu-deroulant > summary { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; list-style: none; white-space: nowrap; color: var(--ink); }
+.menu-deroulant > summary::-webkit-details-marker { display: none; }
+.menu-deroulant > summary svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.menu-deroulant[open] > summary svg { transform: rotate(180deg); }
+.menu-deroulant[open] > summary, .menu-deroulant.actif > summary { background: var(--ink); color: #fff; }
+.menu-principal > a.actif, .menu-principal > a[aria-current] { background: var(--ink); color: #fff; text-decoration: none; }
+.menu-deroulant .panneau { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; min-width: 240px; display: grid; gap: 2px; padding: 8px;
+  background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.16); white-space: normal; }
+.menu-deroulant .panneau-large { min-width: 440px; grid-template-columns: 1fr 1fr; }
+.menu-deroulant .panneau a { padding: 10px 12px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+.menu-deroulant .panneau a:hover { background: var(--surface); text-decoration: none; }
+.menu-deroulant .panneau a.actif, .menu-deroulant .panneau a[aria-current] { background: #fbf1c4; color: var(--ink); text-decoration: none; }
+.menu-deroulant .panneau a small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+.menu-deroulant .panneau a[class*="r-"] { color: var(--r); }
+.menu-2027 > summary { box-shadow: inset 0 0 0 1.5px var(--jaune); }
+@media (min-width: 701px) {
+  .bandeau { display: none; } /* sur grand écran, tout est dans le menu principal */
+  .barre { position: sticky; top: 0; z-index: 20; }
+  .liens.menu-principal { overflow: visible; flex-wrap: wrap; white-space: nowrap; -webkit-mask-image: none; mask-image: none; padding-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .menu-deroulant > summary svg { transition: none; } }
+@media (min-width: 901px) {
+  .barre { gap: 18px; }
+  .menu-principal { flex: 1 1 auto; flex-wrap: nowrap; font-size: 0.92rem; gap: 2px; }
+  .menu-principal > a, .menu-deroulant > summary { padding: 8px 10px; }
+  .barre .recherche { flex: 0 1 230px; min-width: 150px; }
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  .menu-principal { font-size: 0.86rem; }
+  .menu-principal > a, .menu-deroulant > summary { padding: 7px 8px; }
+  .barre .recherche { flex-basis: 170px; }
+}
+@media (min-width: 901px) { .liens.menu-principal { flex-wrap: nowrap; } .barre .recherche { min-width: 120px; } }

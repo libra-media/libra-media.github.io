@@ -285,6 +285,22 @@
     deborde();
     window.addEventListener("resize", deborde);
     document.querySelectorAll(".liens, .raccourcis").forEach(function (b) { b.addEventListener("scroll", deborde, { passive: true }); });
+    // Menus déroulants de l'ordinateur : le menu qui contient la page en cours est signalé ;
+    // un seul ouvert à la fois ; fermeture à côté ou avec Échap
+    var deroulants = document.querySelectorAll(".menu-deroulant");
+    deroulants.forEach(function (d) {
+      if (d.querySelector("a.actif, a[aria-current]")) d.classList.add("actif");
+      d.addEventListener("toggle", function () {
+        if (d.open) deroulants.forEach(function (x) { if (x !== d) x.open = false; });
+      });
+    });
+    document.addEventListener("click", function (e) {
+      deroulants.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false; });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      deroulants.forEach(function (d) { if (d.open) { d.open = false; d.querySelector("summary").focus(); } });
+    });
     // Menu des rubriques : sur une page de rubrique, il affiche son nom ; il se ferme à côté ou avec Échap
     var menuR = document.querySelector(".menu-rubriques");
     if (menuR) {

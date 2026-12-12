@@ -26,13 +26,41 @@
 <a class="evitement" href="#contenu">Aller au contenu</a>
 <header class="barre">
   <a class="logo" href="{{ base }}index.html"><img src="{{ base }}static/logo.svg" alt="" width="34" height="34"><span>Libra<span class="logo-point" aria-hidden="true">.</span></span></a>
-  <nav class="liens niveaux" aria-label="Niveaux">
-    <a href="{{ base }}international.html">International</a>
-    <a href="{{ base }}national.html">National</a>
-    <a href="{{ base }}regional.html">Régional</a>
-    <a href="{{ base }}departemental.html">Départemental</a>
-    <a href="{{ base }}local.html">Local</a>
-    <a href="{{ base }}presidentielle-2027.html">Présidentielle 2027</a>
+  <nav class="liens niveaux menu-principal" aria-label="Menu principal">
+    <a href="{{ base }}index.html">À la une</a>
+    <details class="menu-deroulant">
+      <summary>Près de chez vous <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="panneau">
+        <a href="{{ base }}local.html">Ma ville</a>
+        <a href="{{ base }}departemental.html">Mon département</a>
+        <a href="{{ base }}regional.html">Ma région</a>
+      </div>
+    </details>
+    <details class="menu-deroulant">
+      <summary>France et monde <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="panneau">
+        <a href="{{ base }}national.html">France</a>
+        <a href="{{ base }}international.html">International</a>
+        <a href="{{ base }}angles-morts.html">Angles morts <small>les sujets peu repris</small></a>
+      </div>
+    </details>
+    <details class="menu-deroulant">
+      <summary>Rubriques <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="panneau panneau-large">
+        {% for cle, r in RUBRIQUES.items() %}<a class="r-{{ cle }}" href="{{ base }}rubrique/{{ cle }}.html">{{ r.nom }}</a>{% endfor %}
+        <a href="{{ base }}peines.html">Peines comparées</a>
+      </div>
+    </details>
+    <details class="menu-deroulant menu-2027">
+      <summary>Présidentielle 2027 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="panneau">
+        <a href="{{ base }}presidentielle-2027.html">L'essentiel de la campagne</a>
+        <a href="{{ base }}comparateur.html">Qui propose quoi ?</a>
+        <a href="{{ base }}sondages.html">Les sondages</a>
+        <a href="{{ base }}voter-2027.html">Voter en 2027</a>
+      </div>
+    </details>
+    <a href="{{ base }}vrai-ou-faux.html">Vrai ou faux</a>
   </nav>
   <form class="recherche" action="{{ base }}recherche.html" method="get" role="search">
     <input type="search" name="q" placeholder="Une ville, un sujet, un nom" aria-label="Rechercher">
