@@ -59,7 +59,8 @@ INCONNUES : aucune
     assert d["divergences"] == "Le Figaro parle de 8 morts. Sud Ouest cite 700 blessés.", d["divergences"]
 
     # Format : un sujet déjà demandé au nouveau format n'est pas redemandé, même si l'IA a omis une partie
-    assert not _complet({"resume": "x"}) and _complet({"resume": "x", "format": 2})
+    from libra.resume import FORMAT
+    assert not _complet({"resume": "x"}) and not _complet({"resume": "x", "format": FORMAT - 1}) and _complet({"resume": "x", "format": FORMAT})
     print("test_resume : OK")
 
 

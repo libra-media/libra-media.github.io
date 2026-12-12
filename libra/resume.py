@@ -32,17 +32,35 @@ SYSTEME = (
 NB_ARTICLES = 20  # articles montrés à l'IA (et seuls médias que ses faits peuvent citer)
 
 
+LONGUEUR_EXTRAIT = 450  # caractères de chaque début d'article montrés à l'IA
+
+
+def articles_pour_ia(sujet):
+    """Les articles montrés à l'IA : d'abord un par groupe de presse (la plus grande variété de sources
+    et d'angles), puis les autres ; les copies d'une même dépêche passent après."""
+    premiers, suite, vus = [], [], set()
+    for a in sujet.get("articles", []):
+        cle = a.get("groupe") or a.get("media")
+        (suite if cle in vus else premiers).append(a)
+        vus.add(cle)
+    return (premiers + suite)[:NB_ARTICLES]
+
+
 def _prompt(sujet):
     lignes = []
-    for a in sujet["articles"][:NB_ARTICLES]:
+    for a in articles_pour_ia(sujet):
         etiquette = a["media"] + (f" · {a['type_media']}" if a.get("type_media") else "") + (f" · groupe {a['groupe']}" if a.get("groupe") else "")
-        lignes.append(f"- [{etiquette}] {a['titre']} : {a.get('extrait', '')[:300]}")
+        lignes.append(f"- [{etiquette}] {a['titre']} : {a.get('extrait', '')[:LONGUEUR_EXTRAIT]}")
     return (
         "Voici les titres et extraits publiés par différents médias sur un même sujet.\n"
         + "\n".join(lignes)
         + "\n\nRédige :\n"
         "1. Un titre neutre de 12 mots maximum, sur la première ligne, précédé de « TITRE: ».\n"
-        "2. Un résumé de 3 à 5 phrases des faits établis, précédé de « RÉSUMÉ: ».\n"
+        "2. Le résumé, précédé de « RÉSUMÉ: » : 4 à 6 phrases courtes qui racontent les faits établis avec précision. "
+        "Réponds dans l'ordre à : que s'est-il passé, qui est concerné (noms, fonctions), où et quand, combien (chiffres exacts des sources), "
+        "pourquoi ou dans quel cadre (seulement si les sources le disent), et ce qui va se passer ensuite (annonces, décisions, procès, votes à venir). "
+        "Chaque phrase apporte une information nouvelle et concrète : pas de phrase vague comme « plusieurs médias rapportent » ou « l'affaire suscite des réactions » "
+        "sans dire lesquelles.\n"
         "3. Les différences de traitement entre médias, précédées de « DIVERGENCES: » : angle choisi, "
         "faits mis en avant ou passés sous silence, chiffres qui diffèrent, vocabulaire (mots chargés, qualificatifs), "
         "en nommant chaque fois le ou les médias concernés. Deux à quatre phrases rédigées en un seul paragraphe (pas de liste), "
@@ -50,7 +68,8 @@ def _prompt(sujet):
         "Si les médias racontent vraiment la même chose de la même façon, écris « DIVERGENCES: aucune notable ».\n"
         "4. La rubrique du sujet, un seul mot parmi politique, international, justice, economie, sante, "
         "environnement, sciences, societe, sport, culture, précédé de « RUBRIQUE: ».\n"
-        "5. L'essentiel en une ou deux phrases courtes, ce qu'il faut retenir, précédé de « ESSENTIEL: ».\n"
+        "5. L'essentiel, précédé de « ESSENTIEL: » : une ou deux phrases courtes qui disent le fait principal et pourquoi il compte "
+        "pour le lecteur (conséquence concrète, seulement si les sources la donnent).\n"
         "6. Les faits recoupés, précédés de « FAITS: » puis une ligne par fait commençant par « - » : "
         "3 à 6 faits, chacun rapporté par AU MOINS DEUX médias de la liste appartenant à des groupes différents, "
         "suivi entre parenthèses de quatre de ces médias au plus, de groupes différents de préférence. "
@@ -125,7 +144,7 @@ def verifier_faits(synthese, sujet):
     du fait (l'IA ne peut ni s'inventer des sources, ni prêter un fait à un média qui ne le dit pas,
     ni compter neuf journaux d'un même groupe comme neuf confirmations)."""
     textes, groupe = {}, {}
-    for a in sujet.get("articles", [])[:NB_ARTICLES]:
+    for a in articles_pour_ia(sujet):  # exactement les articles montrés à l'IA
         if a.get("media"):
             m = _norm_media(a["media"])
             textes.setdefault(m, set()).update(_mots(a.get("titre", "") + " " + a.get("extrait", "")))
@@ -147,7 +166,7 @@ def verifier_faits(synthese, sujet):
     return synthese
 
 
-FORMAT = 2  # 2 = article Libra (essentiel, faits recoupés, inconnues)
+FORMAT = 3  # 2 = article Libra (essentiel, faits recoupés, inconnues) ; 3 = résumé plus précis (qui, quoi, où, quand, combien, suite)
 
 
 def _complet(synthese):

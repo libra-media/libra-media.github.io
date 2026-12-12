@@ -82,7 +82,7 @@ jobs:
         # Après un changement du code, peu de nouveaux résumés (quota d'IA ménagé) mais pas zéro : une mise en ligne
         # remplace la mise à jour planifiée en attente, les résumés ne doivent pas prendre de retard pour autant.
         run: |
-          if [ "$EVENEMENT" = "push" ]; then N=8; else N=30; fi
+          if [ "$EVENEMENT" = "push" ]; then N=8; else N=40; fi
           python -m libra.pipeline --max-resumes "$N"
 
       - name: Sauvegarde des données pour la prochaine mise à jour
