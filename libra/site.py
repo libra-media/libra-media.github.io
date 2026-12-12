@@ -94,10 +94,9 @@ def _norm(t):
 
 
 def _rubrique(sujet, rubriques):
-    """Rubrique donnée par l'IA si elle existe, sinon mots-clés (titre compté triple, mots entiers)."""
+    """Rubrique donnée par l'IA, sauf si les mots-clés la contredisent nettement (une autre rubrique
+    au moins deux fois plus citée, et largement) ; sans IA, les mots-clés seuls (titre compté triple, mots entiers)."""
     ia = _norm(((sujet.get("synthese") or {}).get("rubrique") or "")).strip(" .")
-    if ia in rubriques:
-        return ia
     titres = " " + _norm(" ".join(a["titre"] for a in sujet["articles"][:8])) + " "
     extraits = " " + _norm(" ".join(a.get("extrait", "") for a in sujet["articles"][:8])) + " "
     scores = {}
@@ -108,6 +107,11 @@ def _rubrique(sujet, rubriques):
             n += 3 * len(re.findall(motif, titres)) + len(re.findall(motif, extraits))
         scores[cle] = n
     meilleure = max(scores, key=scores.get) if scores else None
+    if ia in rubriques:
+        # ex. une explosion d'usine en Serbie classée « économie » par l'IA : les mots-clés disent international
+        if meilleure and meilleure != ia and scores[meilleure] >= 9 and scores[meilleure] >= 2 * scores.get(ia, 0):
+            return meilleure
+        return ia
     return meilleure if meilleure and scores[meilleure] >= 2 else "autre"
 
 
