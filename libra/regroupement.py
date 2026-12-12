@@ -6,7 +6,9 @@ articles du sujet dépasse un seuil et s'il a été publié à moins de 36 h d'�
 """
 
 import hashlib
+import re
 import unicodedata
+from collections import Counter
 from datetime import datetime
 
 import numpy as np
@@ -72,5 +74,73 @@ def regrouper(articles):
             "nb_medias": len(medias),
             "date": arts[0]["date"],
         })
+    resultat = _fusionner_doublons(resultat, articles)
     resultat.sort(key=lambda s: (s["nb_medias"], len(s["articles"]), s["date"]), reverse=True)
+    return resultat
+
+
+# ---------- Fusion des doublons ----------
+# Le regroupement article par article coupe parfois un gros événement en plusieurs sujets
+# (« Gadi Eisenkot devient Premier ministre » / « Séisme politique en Israël : Gadi Eisenkot… »).
+# Deux sujets sont réunis seulement si leurs titres se ressemblent ET s'ils partagent un nom
+# propre rare : un nom cité partout (le Premier ministre, Trump) ne suffit pas, sinon des
+# événements différents seraient mélangés. Les directs (« en direct ») ne sont jamais fusionnés.
+SEUIL_FUSION = 0.45
+PART_MAX_NOM_RARE = 0.006  # un nom propre est « rare » s'il apparaît dans au plus 0,6 % des titres
+MOT = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’-]{3,}")
+DIRECT = re.compile(r"\b(en direct|direct)\b|🔴", re.I)
+
+
+def _noms_propres_rares(articles):
+    maj, tous = Counter(), Counter()
+    for a in articles:
+        for m in set(MOT.findall(a["titre"])):
+            tous[m.lower()] += 1
+            if m[0].isupper():
+                maj[m.lower()] += 1
+    limite = max(3, PART_MAX_NOM_RARE * len(articles))
+    return {m for m, n in tous.items() if 2 <= n <= limite and maj[m] >= 0.9 * n}
+
+
+def _fusionner_doublons(sujets, articles):
+    candidats = [i for i, s in enumerate(sujets) if s["nb_medias"] >= 2
+                 and sum(1 for a in s["articles"] if DIRECT.search(a["titre"])) * 2 < len(s["articles"])]
+    if len(candidats) < 2:
+        return sujets
+    rares = _noms_propres_rares(articles)
+    textes = [" ".join(a["titre"] for a in sujets[i]["articles"]) for i in candidats]
+    try:
+        X = TfidfVectorizer(stop_words=STOPWORDS, strip_accents="unicode", sublinear_tf=True).fit_transform(textes)
+    except ValueError:
+        return sujets
+    S = (X @ X.T).toarray()
+    noms = [{m.lower() for a in sujets[i]["articles"] for m in MOT.findall(a["titre"])} & rares for i in candidats]
+    fin = [datetime.fromisoformat(sujets[i]["date"]).timestamp() for i in candidats]
+    parent = list(range(len(candidats)))
+
+    def racine(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for a in range(len(candidats)):
+        for b in np.where(S[a, a + 1:] >= SEUIL_FUSION)[0] + a + 1:
+            if noms[a] & noms[b] and abs(fin[a] - fin[b]) <= ECART_MAX_H * 3600:
+                parent[racine(b)] = racine(a)
+    groupes = {}
+    for k, i in enumerate(candidats):
+        groupes.setdefault(racine(k), []).append(i)
+    fusionnes = {i for g in groupes.values() if len(g) > 1 for i in g}
+    if not fusionnes:
+        return sujets
+    resultat = [s for i, s in enumerate(sujets) if i not in fusionnes]
+    for g in groupes.values():
+        if len(g) < 2:
+            continue
+        arts = sorted((a for i in g for a in sujets[i]["articles"]), key=lambda a: a["date"], reverse=True)
+        medias = sorted({a["media"] for a in arts})
+        resultat.append({"id": _id_sujet(arts), "titre": arts[-1]["titre"], "articles": arts,
+                         "medias": medias, "nb_medias": len(medias), "date": arts[0]["date"]})
+    print(f"[sujets] {len(fusionnes)} sujets en double réunis en {sum(1 for g in groupes.values() if len(g) > 1)}")
     return resultat

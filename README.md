@@ -43,13 +43,13 @@ Le fichier `config/peines.yaml` contient les peines maximales, chacune avec sa s
 |---|---|---|
 | Collecte | `libra/collecte.py` | lit les flux RSS, garde titre, lien, date (30 jours) |
 | Localisation | `libra/localisation.py` | rattache chaque article à une commune (référentiel INSEE via geo.api.gouv.fr) |
-| Sujets | `libra/regroupement.py` | regroupe les articles qui parlent du même événement, sans IA |
+| Sujets | `libra/regroupement.py` | regroupe les articles qui parlent du même événement, sans IA, puis réunit les sujets en double (nom propre rare commun) |
 | Résumés | `libra/resume.py` + `relais_ia.py` | résumé neutre par IA, en passant d'un fournisseur gratuit à l'autre |
 | Peines | `libra/peines.py` | repère les condamnations et affiche le comparatif |
 | Site | `libra/site.py` + `site/templates` | génère les pages HTML et les données de la recherche |
 | Ma ville, recherche | `site/static/app.js` | sections région et local, géolocalisation, recherche, tout dans le navigateur |
 
-Tester sans internet : `python -m tests.test_hors_ligne`.
+Tester sans internet : `python -m tests.test_hors_ligne` et `python -m tests.test_fusion`.
 
 ## Règles respectées
 
