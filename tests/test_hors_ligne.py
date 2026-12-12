@@ -193,6 +193,7 @@ def main():
     vof = (public / "vrai-ou-faux.html").read_text()
     assert "Ce chiffre sur le chômage est-il exact ?" in vof and "Article ordinaire" not in vof
     assert "vrai-ou-faux.html" in index and "Ce chiffre sur le chômage" in index
+    assert "Vrai ou faux du moment" in index and index.index("Vrai ou faux du moment") < index.index('id="essentiel"')
     plan = (public / "sitemap.xml").read_text()
     assert "<loc>https://libra-media.github.io/</loc>" in plan and "index.html" not in plan and "newsletter/" not in plan
     assert "Sitemap: https://libra-media.github.io/sitemap.xml" in (public / "robots.txt").read_text()

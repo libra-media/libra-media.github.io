@@ -1,4 +1,5 @@
-<article class="carte" data-rubrique="{{ s.rubrique }}">
+<article class="carte{% if avec_image %} avec-image{% endif %}" data-rubrique="{{ s.rubrique }}">
+  {% if avec_image %}<img class="vignette" src="{{ img(s.rubrique, 240, 240) }}" alt="" width="120" height="120" loading="lazy">{% endif %}
   {% if s.rubrique in RUBRIQUES %}<p class="etiquette r-{{ s.rubrique }}"><span class="nom-r">{{ RUBRIQUES[s.rubrique].nom }}</span>{% if s.angle_mort %}<span class="angle">Peu repris en France</span>{% endif %}</p>{% endif %}
   <h3><a href="{{ base }}sujet/{{ s.id }}.html">{{ (s.synthese.titre if s.synthese and s.synthese.titre else s.titre) }}</a></h3>
   {% if avec_resume and s.synthese %}<p class="resume">{{ s.synthese.resume | truncate(220) }}</p>{% endif %}

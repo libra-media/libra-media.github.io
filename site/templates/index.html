@@ -9,6 +9,14 @@
     <p class="legende-couv"><span><i class="c-nat"></i>Médias nationaux</span><span><i class="c-reg"></i>Presse régionale</span><span><i class="c-int"></i>Médias étrangers</span></p>
   </section>
 
+  {% if verifications %}{% set v = verifications[0] %}
+  <a class="vrai-faux-moment" href="{{ v.lien }}" rel="noopener" target="_blank">
+    <span class="vfm-etiquette">Vrai ou faux du moment</span>
+    <strong class="vfm-titre">{{ v.titre }}</strong>
+    <span class="vfm-source">Vérifié par {{ v.source }} · {{ v.date | date_fr }} · lire la vérification</span>
+  </a>
+  {% endif %}
+
   <section id="essentiel" class="bloc-une">
     <h2 class="titre-section">À la une</h2>
     {% if nationaux %}{% set s = nationaux[0] %}
@@ -17,7 +25,7 @@
       <div class="une-texte">{% with avec_resume = true %}{% include "_sujet_carte.html" %}{% endwith %}</div>
     </article>
     <div class="grille-cartes">
-      {% for s in nationaux[1:5] %}{% with avec_resume = false %}{% include "_sujet_carte.html" %}{% endwith %}{% endfor %}
+      {% for s in nationaux[1:5] %}{% with avec_resume = false, avec_image = true %}{% include "_sujet_carte.html" %}{% endwith %}{% endfor %}
     </div>
     {% else %}<p class="vide">La première collecte arrive dans quelques minutes.</p>{% endif %}
   </section>
