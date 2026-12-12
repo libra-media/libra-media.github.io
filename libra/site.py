@@ -1,5 +1,6 @@
 """Génère le site statique (dossier public/) à partir des données."""
 
+import hashlib
 import json
 import os
 import re
@@ -60,6 +61,9 @@ def _env():
     images = _images()
     env.globals["IMAGES"] = images
     env.globals["img"] = lambda cle, l=1200, h=None: _img(images, cle, l, h)
+    # Version des fichiers statiques tirée de leur contenu : un changement force le rechargement chez les lecteurs
+    env.globals["VERSION"] = {f: hashlib.sha1((DOSSIER_STATIC / f).read_bytes()).hexdigest()[:8]
+                              for f in ("style.css", "app.js") if (DOSSIER_STATIC / f).exists()}
     env.filters["date_fr"] = _date_fr
     env.filters["slug"] = _slug
     env.filters["domaine"] = lambda u: re.sub(r"^www\.", "", urlparse(u).netloc) or u
