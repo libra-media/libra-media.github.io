@@ -214,12 +214,17 @@ def main():
     assert "Premier tour de test" in pres and "Ce qui s'est déjà passé (1 étape)" in pres and "Décision sans date" not in pres
     assert pres.index("Premier tour de test") < pres.index("Étape ancienne de test")
     assert "Occitanie" in (public / "newsletter" / "occitanie.html").read_text()
-    # Le lecteur reste sur Libra : aucun lien vers un autre site, sauf « Signaler une erreur »
+    # Le lecteur reste sur Libra : seuls les articles (nouvel onglet) et « Signaler une erreur » sortent du site
     import re as _re
     from libra.config import SIGNALER
+    nb_articles = 0
     for page in public.rglob("*.html"):
-        for url in _re.findall(r'href="(https?://[^"]+)"', page.read_text()):
-            assert url.startswith((SIGNALER, "https://libra-media.github.io/")), f"lien externe dans {page.name} : {url}"
+        for balise, url in _re.findall(r'(<a\b[^>]*href="(https?://[^"]+)"[^>]*>)', page.read_text()):
+            if url.startswith((SIGNALER, "https://libra-media.github.io/")):
+                continue
+            assert 'class="titre-article"' in balise and 'target="_blank"' in balise, f"lien externe hors article dans {page.name} : {url}"
+            nb_articles += 1
+    assert nb_articles > 0, "les articles doivent rester cliquables"
     sond = (public / "sondages.html").read_text()
     assert "Premier tour : le sondage de référence" in sond and "32,5 %" in sond and "± 2,3" in sond
     assert "notice n° 10324" in sond and "Second tour : les duels testés" in sond and "Jean-Luc Mélenchon" in sond

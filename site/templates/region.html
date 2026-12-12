@@ -18,7 +18,7 @@
   <summary>{{ dep }} <span>{{ arts|length }}</span></summary>
   <ul class="articles articles-sujet">
   {% for a in arts[:200] %}
-    <li data-texte="{{ (a.titre ~ ' ' ~ (a.loc.commune if a.loc else '') ~ ' ' ~ a.media) | lower }}"><span class="media">{{ a.media }}</span> <a class="titre-article" href="{{ a.lien }}" rel="noopener" target="_blank">{{ a.titre }}</a> <time>{{ a.date | date_fr }}</time>{% if a.loc and a.loc.commune %} <span class="lieu">{{ a.loc.commune }}</span>{% endif %}</li>
+    <li data-texte="{{ (a.titre ~ ' ' ~ (a.loc.commune if a.loc else '') ~ ' ' ~ a.media) | lower }}"><span class="media">{{ a.media }}</span> <a class="titre-article" href="{{ a.lien }}" rel="noopener" target="_blank">{{ a.titre }}<span class="nouvel-onglet"><span class="lecteur-ecran"> (s'ouvre dans un nouvel onglet)</span></span></a> <time>{{ a.date | date_fr }}</time>{% if a.loc and a.loc.commune %} <span class="lieu">{{ a.loc.commune }}</span>{% endif %}</li>
   {% endfor %}
   </ul>
 </details>

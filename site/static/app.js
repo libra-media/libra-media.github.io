@@ -35,9 +35,10 @@
 
   function ligneArticle(a) {
     // a = [titre, lien, media, date, commune, departement, lat, lon]
-    // Titre cité, sans lien vers le site du média : le lecteur reste sur Libra
-    return '<li><span class="media">' + esc(a[2]) + '</span> <span class="cite titre-article">' +
-      esc(a[0]) + "</span> <time>" + dateFr(a[3]) + "</time>" + (a[4] ? ' <span class="lieu">' + esc(a[4]) + "</span>" : "") + "</li>";
+    // L'article s'ouvre dans un nouvel onglet : Libra reste ouvert à côté
+    var url = /^https?:\/\//i.test(a[1] || "") ? a[1] : "";
+    return '<li><span class="media">' + esc(a[2]) + '</span> ' + (url ? '<a class="titre-article" href="' + esc(url) + '" rel="noopener" target="_blank">' + esc(a[0]) +
+      '<span class="nouvel-onglet"><span class="lecteur-ecran"> (s\'ouvre dans un nouvel onglet)</span></span></a>' : '<span class="cite titre-article">' + esc(a[0]) + "</span>") + " <time>" + dateFr(a[3]) + "</time>" + (a[4] ? ' <span class="lieu">' + esc(a[4]) + "</span>" : "") + "</li>";
   }
 
   /* ---------- Accueil : ma ville, ma région, près de chez moi ---------- */
